@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102a43">
+    <meta name="description" content="Safer Minds is a campus wellness companion for Android.">
+    <title>Safer Minds | Campus Wellness</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #18324b;
+        background: #f4f9fc;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse at 82% 12%, #c8f2ee 0, transparent 34rem),
+          linear-gradient(145deg, #f7fbff, #eef7fa);
+      }
+
+      main {
+        width: min(100% - 2rem, 1080px);
+        margin: 0 auto;
+        padding: 2rem 0 3rem;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        color: #102a43;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+      }
+
+      .mark {
+        display: grid;
+        width: 2.8rem;
+        aspect-ratio: 1;
+        place-items: center;
+        border-radius: 0.9rem;
+        background: #d7f5f1;
+        color: #087e83;
+        font-size: 1.35rem;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(230px, 0.8fr);
+        gap: 3rem;
+        align-items: center;
+        padding: clamp(3rem, 9vw, 7rem) 0 4rem;
+      }
+
+      .eyebrow {
+        margin: 0 0 0.9rem;
+        color: #087e83;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 12ch;
+        margin: 0;
+        color: #102a43;
+        font-size: clamp(2.8rem, 8vw, 5.4rem);
+        letter-spacing: -0.065em;
+        line-height: 0.98;
+      }
+
+      .intro {
+        max-width: 39rem;
+        margin: 1.5rem 0 0;
+        color: #526b7e;
+        font-size: clamp(1.05rem, 2vw, 1.2rem);
+        line-height: 1.75;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 2rem;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 3.1rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0.8rem 1.25rem;
+        border: 1px solid transparent;
+        border-radius: 0.8rem;
+        background: #087e83;
+        color: white;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 140ms ease, transform 140ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        background: #06696d;
+      }
+
+      .button.secondary {
+        border-color: #cadce4;
+        background: white;
+        color: #18324b;
+      }
+
+      .button.secondary:hover { background: #f2f8fa; }
+
+      .card {
+        padding: 1.6rem;
+        border: 1px solid #deeaee;
+        border-radius: 1.3rem;
+        background: rgb(255 255 255 / 82%);
+        box-shadow: 0 1.5rem 4rem rgb(16 42 67 / 8%);
+      }
+
+      .card h2 {
+        margin: 0 0 1rem;
+        color: #102a43;
+        font-size: 1.1rem;
+      }
+
+      .features {
+        display: grid;
+        gap: 0.85rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .features li {
+        display: flex;
+        gap: 0.7rem;
+        align-items: flex-start;
+        color: #526b7e;
+        line-height: 1.5;
+      }
+
+      .check { color: #087e83; font-weight: 900; }
+
+      .notice {
+        margin-top: 1.2rem;
+        padding: 0.9rem 1rem;
+        border-radius: 0.75rem;
+        background: #fff7e5;
+        color: #715418;
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+
+      footer {
+        padding-top: 1.3rem;
+        border-top: 1px solid #dce8ed;
+        color: #6a7f8d;
+        font-size: 0.88rem;
+        line-height: 1.6;
+      }
+
+      footer a { color: #087e83; }
+
+      @media (max-width: 720px) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+          padding-top: 4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="mark" aria-hidden="true">+</span>
+        <span>Safer Minds</span>
+      </header>
+
+      <section class="hero" aria-labelledby="title">
+        <div>
+          <p class="eyebrow">Campus wellness companion</p>
+          <h1 id="title">A little more support, every day.</h1>
+          <p class="intro">
+            Check in with yourself, find practical wellbeing resources, and build
+            gentle routines with Safer Minds for Android.
+          </p>
+          <div class="actions">
+            <a class="button" href="downloads/safer-minds.apk" download>
+              Download for Android
+            </a>
+            <a class="button secondary" href="https://github.com/komic12/Safe-minds-">
+              View project
+            </a>
+          </div>
+          <p class="intro">Android 8.0 or newer is required.</p>
+        </div>
+
+        <aside class="card" aria-label="App features">
+          <h2>Designed for everyday wellbeing</h2>
+          <ul class="features">
+            <li><span class="check" aria-hidden="true">✓</span><span>Private, on-device mood check-ins and history</span></li>
+            <li><span class="check" aria-hidden="true">✓</span><span>Guided breathing and supportive resources</span></li>
+            <li><span class="check" aria-hidden="true">✓</span><span>Personal reminders and weekly class planning</span></li>
+            <li><span class="check" aria-hidden="true">✓</span><span>Optional community chat and AI Peer Pal</span></li>
+          </ul>
+          <p class="notice">
+            This is a debug/test APK, not a Play Store release. Firebase-powered
+            sign-in, chat, and AI features require the project’s Firebase
+            configuration. Safer Minds is not a substitute for professional or
+            emergency care.
+          </p>
+        </aside>
+      </section>
+
+      <footer>
+        Installing the APK may require allowing your browser to install apps
+        from this source in Android settings. Review the source and permissions
+        before installing. The APK is built from this repository whenever its
+        <code>main</code> branch is updated.
+      </footer>
+    </main>
+  </body>
+</html>

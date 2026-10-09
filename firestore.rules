@@ -1,0 +1,249 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isRoomMember(roomId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/chatRooms/$(roomId))
+          .data.participants.hasAny([request.auth.uid]);
+    }
+
+    match /users/{userId} {
+      allow get: if isSelf(userId);
+      allow list: if false;
+      allow create: if isSelf(userId)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'inviteCode', 'counsellorVerified', 'createdAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.inviteCode is string
+        && request.resource.data.counsellorVerified == false
+        && request.resource.data.createdAt == request.time
+        && getAfter(
+          /databases/$(database)/documents/inviteDirectory/$(request.resource.data.inviteCode)
+        ).data.uid == userId
+        && getAfter(
+          /databases/$(database)/documents/memberDirectory/$(userId)
+        ).data.uid == userId;
+      allow update: if isSelf(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 80;
+      allow delete: if false;
+
+      match /chatPushTokens/{tokenId} {
+        allow get, list, delete: if isSelf(userId);
+        allow create, update: if isSelf(userId)
+          && request.resource.data.keys().hasOnly(['token', 'updatedAt'])
+          && request.resource.data.token is string
+          && request.resource.data.token.size() > 0
+          && request.resource.data.token.size() <= 4096
+          && request.resource.data.updatedAt == request.time;
+      }
+    }
+
+    match /inviteDirectory/{inviteCode} {
+      allow get: if signedIn()
+        && inviteCode.matches('^[A-Z2-9]{10}$');
+      allow list: if false;
+      allow create: if isSelf(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid', 'displayName', 'counsellorVerified'])
+        && request.resource.data.displayName is string
+        && request.resource.data.counsellorVerified == false
+        && getAfter(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.inviteCode == inviteCode;
+      allow update: if isSelf(resource.data.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.counsellorVerified == resource.data.counsellorVerified
+        && getAfter(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.displayName == request.resource.data.displayName;
+      allow delete: if false;
+    }
+
+    match /memberDirectory/{userId} {
+      allow get, list: if signedIn();
+      allow create: if isSelf(userId)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'displayNameLower', 'counsellorVerified'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.displayNameLower is string
+        && request.resource.data.counsellorVerified is bool
+        && getAfter(
+          /databases/$(database)/documents/users/$(userId)
+        ).data.displayName == request.resource.data.displayName
+        && getAfter(
+          /databases/$(database)/documents/users/$(userId)
+        ).data.counsellorVerified == request.resource.data.counsellorVerified;
+      allow update: if isSelf(userId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'displayNameLower'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.displayNameLower is string
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.counsellorVerified == resource.data.counsellorVerified
+        && getAfter(
+          /databases/$(database)/documents/users/$(userId)
+        ).data.displayName == request.resource.data.displayName;
+      allow delete: if false;
+    }
+
+    match /chatInvitations/{invitationId} {
+      allow get, list: if signedIn()
+        && (resource.data.fromUid == request.auth.uid
+          || resource.data.toUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'fromUid', 'fromName', 'fromCounsellorVerified', 'toUid',
+          'relationship', 'status', 'createdAt'
+        ])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.fromName is string
+        && request.resource.data.fromName.size() > 0
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/users/$(request.auth.uid))
+          .data.displayName == request.resource.data.fromName
+        && get(/databases/$(database)/documents/users/$(request.auth.uid))
+          .data.counsellorVerified == request.resource.data.fromCounsellorVerified
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.toUid))
+        && (
+          request.resource.data.relationship == 'friend'
+          || request.resource.data.relationship == 'counsellor'
+        );
+      allow update: if signedIn()
+        && resource.data.toUid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'roomId', 'acceptedAt'])
+        && (
+          (
+            request.resource.data.status == 'declined'
+            && !request.resource.data.keys().hasAny(['roomId', 'acceptedAt'])
+          )
+          || (
+            request.resource.data.status == 'accepted'
+            && request.resource.data.roomId is string
+            && request.resource.data.acceptedAt == request.time
+            && existsAfter(
+              /databases/$(database)/documents/chatRooms/$(request.resource.data.roomId)
+            )
+            && getAfter(
+              /databases/$(database)/documents/chatRooms/$(request.resource.data.roomId)
+            ).data.invitationId == invitationId
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /chatRooms/{roomId} {
+      allow get, list: if signedIn()
+        && resource.data.participants.hasAny([request.auth.uid]);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'invitationId', 'participants', 'participantNames',
+          'participantCounsellorStatus', 'relationship', 'createdAt'
+        ])
+        && request.resource.data.participants is list
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants.hasAny([request.auth.uid])
+        && request.resource.data.invitationId is string
+        && request.resource.data.createdAt == request.time
+        && existsAfter(
+          /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+        )
+        && getAfter(
+          /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+        ).data.status == 'accepted'
+        && getAfter(
+          /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+        ).data.roomId == roomId
+        && getAfter(
+          /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+        ).data.toUid == request.auth.uid
+        && request.resource.data.participants.hasAll([
+          getAfter(
+            /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+          ).data.fromUid,
+          request.auth.uid
+        ])
+        && request.resource.data.participantNames[
+          getAfter(
+            /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+          ).data.fromUid
+        ] == getAfter(
+          /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+        ).data.fromName
+        && request.resource.data.participantNames[request.auth.uid] == get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.displayName
+        && request.resource.data.participantCounsellorStatus[
+          getAfter(
+            /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+          ).data.fromUid
+        ] == getAfter(
+          /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+        ).data.fromCounsellorVerified
+        && request.resource.data.participantCounsellorStatus[request.auth.uid] == get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.counsellorVerified
+        && request.resource.data.relationship == getAfter(
+          /databases/$(database)/documents/chatInvitations/$(request.resource.data.invitationId)
+        ).data.relationship;
+      allow update, delete: if false;
+
+      match /messages/{messageId} {
+        allow get, list: if isRoomMember(roomId);
+        allow create: if isRoomMember(roomId)
+          && request.resource.data.keys().hasOnly([
+            'senderUid', 'senderName', 'text', 'createdAt'
+          ])
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderName == get(
+            /databases/$(database)/documents/users/$(request.auth.uid)
+          ).data.displayName
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /typingUsers/{typingUid} {
+        allow get, list: if isRoomMember(roomId);
+        allow create, update: if isRoomMember(roomId)
+          && typingUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['isTyping', 'updatedAt'])
+          && request.resource.data.isTyping == true
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isRoomMember(roomId)
+          && typingUid == request.auth.uid;
+      }
+    }
+  }
+}
