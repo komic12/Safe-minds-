@@ -11,15 +11,18 @@ const state = {
   selectedConversationId: null,
   messages: [],
   messageIds: new Set(),
+  messageSending: false,
   historyCursor: null,
   socket: null,
-  typingTimer: null
+  typingTimer: null,
+  logoutInProgress: false
 };
 let resolveDashboardReady;
 export const dashboardReady = new Promise(resolve => {
   resolveDashboardReady = resolve;
 });
 let conversationLoadVersion = 0;
+let messageLoadVersion = 0;
 let conversationSearchTimer;
 
 function showProfileMessage(text, isError = false) {
@@ -46,11 +49,26 @@ function formatTime(value) {
     : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+function formatConversationTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const now = new Date();
+  return date.toDateString() === now.toDateString()
+    ? formatTime(date)
+    : date.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+
+function initials(displayName) {
+  return displayName.trim().split(/\s+/).slice(0, 2)
+    .map(part => part.charAt(0)).join("").toUpperCase() || "SM";
+}
+
 function appendMessage(message, { prepend = false } = {}) {
   if (state.messageIds.has(message.id)) return;
   state.messageIds.add(message.id);
 
   const list = document.getElementById("messageList");
+  list.querySelector(".empty-state")?.remove();
   const bubble = document.createElement("div");
   bubble.className = "message-bubble" +
     (message.senderUserId === state.user.id ? " mine" : "");
@@ -77,7 +95,7 @@ function renderTyping(isTyping, displayName = "Member") {
   const status = document.createElement("span");
   status.className = "typing-status subtext";
   status.textContent = `${displayName} is typing...`;
-  header.appendChild(status);
+  (header.querySelector(".chat-contact") || header).appendChild(status);
 }
 
 async function loadProfile() {
@@ -326,17 +344,34 @@ function renderConversations() {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "room-row";
-    row.style.width = "100%";
-    row.style.textAlign = "left";
-    row.style.cursor = "pointer";
+    row.setAttribute("aria-pressed", String(conversation.id === state.selectedConversationId));
+    const displayName = conversation.otherUser.displayName || "Safer Minds member";
+    const avatar = document.createElement("span");
+    avatar.className = "room-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = initials(displayName);
+    const content = document.createElement("span");
+    content.className = "room-content";
+    const top = document.createElement("span");
+    top.className = "room-top";
     const name = document.createElement("strong");
-    name.textContent = conversation.otherUser.displayName || "Safer Minds member";
-    const status = document.createElement("span");
-    status.className = "subtext";
-    status.textContent = conversation.otherUser.counsellorVerified
-      ? "Verified counsellor"
-      : "Chat conversation";
-    row.append(name, status);
+    name.className = "room-name";
+    name.textContent = displayName;
+    const time = document.createElement("time");
+    time.className = "room-time";
+    const latestAt = conversation.lastMessage?.createdAt;
+    time.textContent = latestAt ? formatConversationTime(latestAt) : "";
+    time.hidden = !time.textContent;
+    if (time.textContent) time.dateTime = new Date(latestAt).toISOString();
+    top.append(name, time);
+    const preview = document.createElement("span");
+    preview.className = "room-preview";
+    const latestText = conversation.lastMessage?.text;
+    preview.textContent = latestText
+      ? `${latestText.slice(0, 100)}${latestText.length > 100 ? "..." : ""}`
+      : "No messages yet";
+    content.append(top, preview);
+    row.append(avatar, content);
     row.addEventListener("click", () => openConversation(conversation));
     list.appendChild(row);
   }
@@ -395,11 +430,13 @@ function observeConversationSearch() {
 }
 
 async function loadMessages(conversationId, cursor = null, prepend = false) {
+  const version = ++messageLoadVersion;
   const query = new URLSearchParams({ limit: "50" });
   if (cursor) query.set("before", cursor);
   const result = await apiRequest(
     `/conversations/${encodeURIComponent(conversationId)}/messages?${query}`
   );
+  if (version !== messageLoadVersion || conversationId !== state.selectedConversationId) return;
   const list = document.getElementById("messageList");
   if (!prepend) {
     list.replaceChildren();
@@ -432,19 +469,43 @@ async function openConversation(conversation) {
   }
   clearTimeout(state.typingTimer);
   state.selectedConversationId = conversation.id;
+  document.getElementById("chatLayout")?.classList.add("has-active-conversation");
+  renderConversations();
   const header = document.getElementById("chatHeader");
+  const backButton = header.querySelector("#chatBackButton");
   header.replaceChildren();
+  if (backButton) header.appendChild(backButton);
+  const displayName = conversation.otherUser.displayName || "Safer Minds member";
+  const avatar = document.createElement("span");
+  avatar.className = "chat-contact-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = initials(displayName);
+  const contact = document.createElement("div");
+  contact.className = "chat-contact";
   const name = document.createElement("strong");
-  name.textContent = conversation.otherUser.displayName || "Safer Minds member";
-  header.appendChild(name);
+  name.textContent = displayName;
+  const details = document.createElement("span");
+  details.textContent = conversation.otherUser.counsellorVerified
+    ? "Verified counsellor"
+    : conversation.relationship === "counsellor"
+      ? "Counsellor conversation"
+      : "Private conversation";
+  contact.append(name, details);
+  header.append(avatar, contact);
+  state.messages = [];
+  state.messageIds.clear();
+  state.historyCursor = null;
+  showEmpty(document.getElementById("messageList"), "Loading messages...");
+  document.getElementById("loadOlderButton").hidden = true;
   document.getElementById("messageText").disabled = false;
-  document.getElementById("sendButton").disabled = false;
+  document.getElementById("sendButton").disabled = state.messageSending;
   renderTyping(false);
 
   try {
     await loadMessages(conversation.id);
+    if (state.selectedConversationId !== conversation.id) return;
     state.socket?.emit("conversation:join", { conversationId: conversation.id }, result => {
-      if (!result?.ok) {
+      if (!result?.ok && state.selectedConversationId === conversation.id) {
         window.alert("The conversation could not be opened. Refresh and try again.");
       }
     });
@@ -469,11 +530,8 @@ function observeSocket() {
       });
   });
   state.socket.on("message:new", message => {
-    if (message.conversationId !== state.selectedConversationId) {
-      loadConversations().catch(error => console.error("Could not refresh conversations.", error));
-      return;
-    }
-    appendMessage(message);
+    if (message.conversationId === state.selectedConversationId) appendMessage(message);
+    loadConversations().catch(error => console.error("Could not refresh conversations.", error));
   });
   state.socket.on("typing:changed", event => {
     if (event.conversationId !== state.selectedConversationId || event.userId === state.user.id) return;
@@ -494,6 +552,11 @@ function observeSocket() {
 function observeComposer() {
   const messageInput = document.getElementById("messageText");
   const messageForm = document.getElementById("messageForm");
+  messageInput.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    messageForm.requestSubmit();
+  });
   messageInput.addEventListener("input", () => {
     if (!state.selectedConversationId || !state.socket) return;
     state.socket.emit("typing:start", { conversationId: state.selectedConversationId });
@@ -518,41 +581,72 @@ function observeComposer() {
 
   messageForm.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!state.selectedConversationId) return;
+    if (!state.selectedConversationId || state.messageSending) return;
     const text = messageInput.value.trim();
     if (!text || text.length > 2000) return;
+    const conversationId = state.selectedConversationId;
     const button = document.getElementById("sendButton");
+    state.messageSending = true;
     button.disabled = true;
+    button.textContent = "Sending...";
+    messageForm.setAttribute("aria-busy", "true");
     try {
       const result = await apiRequest(
-        `/conversations/${encodeURIComponent(state.selectedConversationId)}/messages`,
+        `/conversations/${encodeURIComponent(conversationId)}/messages`,
         { method: "POST", body: { text } }
       );
-      appendMessage(result.message);
-      messageInput.value = "";
-      state.socket?.emit("typing:stop", { conversationId: state.selectedConversationId });
-      await loadConversations();
+      if (state.selectedConversationId === conversationId) {
+        appendMessage(result.message);
+        if (messageInput.value.trim() === text) messageInput.value = "";
+      }
+      state.socket?.emit("typing:stop", { conversationId });
+      loadConversations().catch(error => {
+        console.error("Could not refresh conversations.", error);
+      });
     } catch (error) {
       window.alert(getSafeErrorMessage(error));
     } finally {
-      button.disabled = false;
+      state.messageSending = false;
+      button.disabled = !state.selectedConversationId;
+      button.textContent = "Send";
+      messageForm.removeAttribute("aria-busy");
     }
   });
 }
 
+function observeChatNavigation() {
+  document.getElementById("chatBackButton")?.addEventListener("click", () => {
+    document.getElementById("chatLayout")?.classList.remove("has-active-conversation");
+    document.querySelector('#roomList .room-row[aria-pressed="true"]')?.focus();
+  });
+}
+
 function observeLogout() {
-  document.getElementById("logoutButton")?.addEventListener("click", async () => {
-    state.socket?.disconnect();
+  const button = document.getElementById("logoutButton");
+  const label = button?.querySelector(".signout-label");
+  button?.addEventListener("click", async () => {
+    if (state.logoutInProgress) return;
+    state.logoutInProgress = true;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    if (label) label.textContent = "Signing out...";
     try {
       await signOut();
-    } finally {
+      state.socket?.disconnect();
       window.location.replace("login.html");
+    } catch (error) {
+      state.logoutInProgress = false;
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      if (label) label.textContent = "Sign Out";
+      window.alert(`Could not sign out. ${getSafeErrorMessage(error)}`);
     }
   });
 }
 
 export async function initializeDashboard({ user, role }) {
   state.user = user;
+  observeLogout();
   observeSocket();
   resolveDashboardReady?.({ user, role, socket: state.socket });
   resolveDashboardReady = null;
@@ -560,7 +654,7 @@ export async function initializeDashboard({ user, role }) {
   observeProfileForm();
   observeComposer();
   observeConversationSearch();
-  observeLogout();
+  observeChatNavigation();
 
   try {
     await Promise.all([loadInvitations(), loadConversations(), loadNotifications()]);

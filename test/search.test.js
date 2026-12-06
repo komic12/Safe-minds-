@@ -195,6 +195,7 @@ test("conversation search is scoped to the signed-in member's conversations", as
   assert.equal(found.status, 200);
   assert.equal(found.body.conversations.length, 1);
   assert.equal(found.body.conversations[0].id, conversationId);
+  assert.equal(found.body.conversations[0].lastMessage.text, "private global search sentinel");
   assert.equal(found.body.hasMore, true);
   const nextConversationPage = await ownerAgent.get(
     "/api/conversations/search?q=Beta&limit=1&page=2"

@@ -345,12 +345,14 @@
 
 .counsellor-workspace .message-bubble {
   max-width: min(78%, 620px);
+  width: fit-content;
   overflow-wrap: anywhere;
   border-radius: 14px;
   background: #F4F0F8;
   color: var(--sm-text);
   padding: 11px 13px;
   line-height: 1.5;
+  white-space: pre-wrap;
 }
 
 .counsellor-workspace .message-bubble.mine {
@@ -440,20 +442,20 @@
   }
 
   .counsellor-workspace .chat-layout {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(205px, 250px) minmax(0, 1fr);
   }
 
   .counsellor-workspace .chat-rooms {
-    max-height: 250px;
-    overflow-y: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--sm-border);
-    border-radius: var(--sm-radius-lg) var(--sm-radius-lg) 0 0;
+    max-height: none;
+    overflow: hidden;
+    border-right: 1px solid var(--sm-border);
+    border-bottom: 0;
+    border-radius: var(--sm-radius-lg) 0 0 var(--sm-radius-lg);
   }
 
   .counsellor-workspace .chat-conversation {
-    min-height: 470px;
-    border-radius: 0 0 var(--sm-radius-lg) var(--sm-radius-lg);
+    min-height: 0;
+    border-radius: 0 var(--sm-radius-lg) var(--sm-radius-lg) 0;
   }
 }
 
@@ -497,12 +499,40 @@
 
   .counsellor-workspace .invitation-row,
   .counsellor-workspace .room-row {
-    align-items: flex-start;
-    flex-direction: column;
+    align-items: center;
   }
 
   .counsellor-workspace main > header {
     position: relative;
+  }
+}
+
+@media (max-width: 760px) {
+  .counsellor-workspace .chat-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .counsellor-workspace .chat-rooms {
+    display: grid;
+    height: 100%;
+    border: 0;
+    border-radius: var(--sm-radius-lg);
+  }
+
+  .counsellor-workspace .chat-conversation {
+    display: none;
+  }
+
+  .counsellor-workspace .chat-layout.has-active-conversation .chat-rooms {
+    display: none;
+  }
+
+  .counsellor-workspace .chat-layout.has-active-conversation .chat-conversation {
+    display: grid;
+  }
+
+  .counsellor-workspace .chat-back {
+    display: inline-flex;
   }
 }
 
@@ -538,15 +568,36 @@
   }
 
   .counsellor-workspace .chat-layout {
-    min-height: 0;
+    height: calc(100dvh - 250px);
+    min-height: 420px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .counsellor-workspace .chat-rooms {
-    max-height: 220px;
+    display: grid;
+    max-height: none;
+    height: 100%;
+    border: 0;
+    border-radius: var(--sm-radius-lg);
+    padding: 14px;
   }
 
   .counsellor-workspace .chat-conversation {
-    min-height: 420px;
+    display: none;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .counsellor-workspace .chat-layout.has-active-conversation .chat-rooms {
+    display: none;
+  }
+
+  .counsellor-workspace .chat-layout.has-active-conversation .chat-conversation {
+    display: grid;
+  }
+
+  .counsellor-workspace .chat-back {
+    display: inline-flex;
   }
 
   .counsellor-workspace .message-bubble {

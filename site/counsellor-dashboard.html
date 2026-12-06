@@ -74,15 +74,16 @@
 
       <section id="conversations">
         <div class="section-title"><h2>My conversations</h2></div>
-        <div class="chat-layout">
+        <div class="chat-layout" id="chatLayout">
           <aside class="chat-rooms">
+            <div class="chat-list-heading"><strong>Conversations</strong><span>Private messages</span></div>
             <label class="sr-only" for="conversationSearch">Search your conversations</label>
             <div class="search-row conversation-search-row">
               <input class="field-input" id="conversationSearch" type="search"
                 placeholder="Search conversations" maxlength="80">
               <button class="action light" id="conversationSearchClear" type="button">Clear</button>
             </div>
-            <div class="room-list" id="roomList">
+            <div class="room-list" id="roomList" aria-label="Conversations">
               <div class="empty-state">Loading rooms...</div>
             </div>
             <button class="action light" id="conversationLoadMore" type="button" hidden>
@@ -90,15 +91,22 @@
             </button>
           </aside>
           <section class="chat-conversation">
-            <div class="chat-header" id="chatHeader"><strong>Select a conversation</strong></div>
+            <div class="chat-header" id="chatHeader">
+              <button class="chat-back" id="chatBackButton" type="button" aria-label="Back to conversations">
+                <span aria-hidden="true">←</span><span>Conversations</span>
+              </button>
+              <div class="chat-placeholder"><strong>Select a conversation</strong><span>Choose a conversation to view messages.</span></div>
+            </div>
             <button class="action light" id="loadOlderButton" type="button" hidden>
               Load earlier messages
             </button>
-            <div class="message-list" id="messageList">
+            <div class="message-list" id="messageList" aria-label="Conversation messages" aria-live="polite">
               <div class="empty-state">No conversation selected.</div>
             </div>
-            <form class="composer" id="messageForm">
-              <input class="field-input" id="messageText" maxlength="2000" placeholder="Write a message" disabled>
+            <form class="composer" id="messageForm" aria-label="Send a private message">
+              <label class="sr-only" for="messageText">Write a message</label>
+              <textarea class="field-input" id="messageText" rows="1" maxlength="2000"
+                placeholder="Write a message" disabled></textarea>
               <button class="action" id="sendButton" type="submit" disabled>Send</button>
             </form>
           </section>

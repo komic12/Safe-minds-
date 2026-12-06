@@ -29,7 +29,6 @@
         <button class="nav-link" type="button" data-view="wellbeing"><span class="nav-icon">W</span><span>Wellbeing</span></button>
         <button class="nav-link" type="button" data-view="invitations"><span class="nav-icon">N</span><span>Notifications</span></button>
       </nav>
-      <button class="signout" id="logoutButton" type="button"><span>↪</span> Sign out</button>
     </aside>
 
     <main class="dashboard-main">
@@ -38,6 +37,9 @@
         <h2 id="pageTitle">Home</h2>
         <div class="header-actions">
           <div class="global-search dashboard-global-search" data-global-search></div>
+          <button class="signout header-signout" id="logoutButton" type="button" aria-label="Sign Out" title="Sign Out">
+            <span class="signout-icon" aria-hidden="true">↪</span><span class="signout-label">Sign Out</span>
+          </button>
           <button class="avatar" type="button" data-view="profile" id="headerProfile" aria-label="Open profile">M</button>
         </div>
       </header>
@@ -73,20 +75,30 @@
 
           <section id="chat" class="view">
             <div class="welcome"><p class="view-eyebrow">Human conversations</p><h1>Messages</h1><p>Private conversations are available after an invitation is accepted.</p></div>
-            <div class="chat-layout">
+            <div class="chat-layout" id="chatLayout">
               <aside class="chat-rooms">
+              <div class="chat-list-heading"><strong>Conversations</strong><span>Private messages</span></div>
+              <div class="search-row conversation-search-row">
+                <label class="sr-only" for="conversationSearch">Search conversations</label>
                 <input class="field-input" id="conversationSearch" type="search" placeholder="Search conversations" maxlength="80">
                 <button class="text-button" id="conversationSearchClear" type="button">Clear</button>
-                <div class="room-list" id="roomList"><div class="empty-state">Loading conversations...</div></div>
+              </div>
+              <div class="room-list" id="roomList" aria-label="Conversations"><div class="empty-state">Loading conversations...</div></div>
                 <button class="action light" id="conversationLoadMore" type="button" hidden>Load more</button>
               </aside>
               <section class="chat-conversation">
-                <div class="chat-header" id="chatHeader"><strong>Select a conversation</strong></div>
+              <div class="chat-header" id="chatHeader">
+                <button class="chat-back" id="chatBackButton" type="button" aria-label="Back to conversations">
+                  <span aria-hidden="true">←</span><span>Conversations</span>
+                </button>
+                <div class="chat-placeholder"><strong>Select a conversation</strong><span>Choose a conversation to view messages.</span></div>
+              </div>
                 <button class="text-button" id="loadOlderButton" type="button" hidden>Load earlier messages</button>
-                <div class="message-list" id="messageList"><div class="empty-state">No conversation selected.</div></div>
-                <form class="composer" id="messageForm">
-                  <input class="field-input" id="messageText" maxlength="2000" placeholder="Write a message" disabled>
-                  <button class="action" id="sendButton" type="submit" disabled>Send</button>
+              <div class="message-list" id="messageList" aria-label="Conversation messages" aria-live="polite"><div class="empty-state">No conversation selected.</div></div>
+              <form class="composer" id="messageForm" aria-label="Send a private message">
+                <label class="sr-only" for="messageText">Write a message</label>
+                <textarea class="field-input" id="messageText" rows="1" maxlength="2000" placeholder="Write a message" disabled></textarea>
+                <button class="action" id="sendButton" type="submit" disabled>Send</button>
                 </form>
               </section>
             </div>

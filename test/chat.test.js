@@ -58,12 +58,20 @@ test("chat invitations, accepted conversations and private messages are enforced
   assert.equal(senderConversations.body.conversations.length, 1);
   assert.equal(recipientConversations.body.conversations.length, 1);
   assert.equal(senderConversations.body.conversations[0].id, conversationId);
+  assert.equal(senderConversations.body.conversations[0].lastMessage, null);
 
   const sent = await senderAgent.post(`/api/conversations/${conversationId}/messages`)
     .set("X-CSRF-Token", senderCsrf)
     .send({ text: "Hello safely." });
   assert.equal(sent.status, 201);
   assert.equal(sent.body.message.senderUserId, sender.id);
+  const updatedConversations = await senderAgent.get("/api/conversations");
+  assert.deepEqual(updatedConversations.body.conversations[0].lastMessage, {
+    text: "Hello safely.",
+    createdAt: sent.body.message.createdAt
+  });
+  const outsiderConversations = await outsiderAgent.get("/api/conversations");
+  assert.deepEqual(outsiderConversations.body.conversations, []);
   const recipientNotifications = await recipientAgent.get("/api/notifications");
   const messageNotification = recipientNotifications.body.notifications.find(
     notification => notification.type === "chat_message"

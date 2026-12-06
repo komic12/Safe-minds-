@@ -35,6 +35,25 @@ function makeCursor(message) {
   })).toString("base64url");
 }
 
+async function latestMessagesByConversation(ChatMessage, conversationIds) {
+  if (!conversationIds.length) return new Map();
+  const latest = await ChatMessage.aggregate([
+    { $match: { conversationId: { $in: conversationIds } } },
+    { $sort: { createdAt: -1, _id: -1 } },
+    {
+      $group: {
+        _id: "$conversationId",
+        text: { $first: "$messageText" },
+        createdAt: { $first: "$createdAt" }
+      }
+    }
+  ]).exec();
+  return new Map(latest.map(message => [
+    message._id,
+    { text: message.text, createdAt: message.createdAt }
+  ]));
+}
+
 function publicMessage(message) {
   return {
     id: message._id,
@@ -78,8 +97,7 @@ function createConversationsRouter({ database, requireEmailVerified }) {
       const rightTime = (right.lastMessageAt || right.createdAt).getTime();
       return rightTime - leftTime;
     });
-    response.json({
-      conversations: records.slice(0, 100).flatMap(conversation => {
+    const conversations = records.slice(0, 100).flatMap(conversation => {
         const other = counterpartByConversation.get(conversation._id);
         if (!other) return [];
         return [{
@@ -93,7 +111,16 @@ function createConversationsRouter({ database, requireEmailVerified }) {
             counsellorVerified: other.counsellorVerifiedSnapshot
           }
         }];
-      })
+      });
+    const latestMessages = await latestMessagesByConversation(
+      ChatMessage,
+      conversations.map(conversation => conversation.id)
+    );
+    response.json({
+      conversations: conversations.map(conversation => ({
+        ...conversation,
+        lastMessage: latestMessages.get(conversation.id) || null
+      }))
     });
   });
 
@@ -174,8 +201,16 @@ function createConversationsRouter({ database, requireEmailVerified }) {
       }
     ]).exec();
     const hasMore = found.length > parsed.data.limit;
+    const conversations = found.slice(0, parsed.data.limit);
+    const latestMessages = await latestMessagesByConversation(
+      ChatMessage,
+      conversations.map(conversation => conversation.id)
+    );
     response.json({
-      conversations: found.slice(0, parsed.data.limit),
+      conversations: conversations.map(conversation => ({
+        ...conversation,
+        lastMessage: latestMessages.get(conversation.id) || null
+      })),
       hasMore,
       nextPage: hasMore ? parsed.data.page + 1 : null
     });
