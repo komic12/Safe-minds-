@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Share encouragement, milestones, and questions with the Safe Minds community.">
+  <title>SafeSocial | Safer Minds</title>
+  <link rel="stylesheet" href="css/public.css">
+  <link rel="stylesheet" href="css/community.css">
+  <link rel="stylesheet" href="css/search.css">
+</head>
+<body>
+  <nav class="public-nav community-nav">
+    <a class="public-logo" href="index.html">Safer <span>Minds</span></a>
+    <div class="global-search public-global-search" data-global-search></div>
+    <div class="public-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="nav-button community-nav-button" id="loginLink" href="login.html">Sign in</a>
+      <button class="community-nav-button" id="signOutButton" type="button" hidden>Sign out</button>
+    </div>
+  </nav>
+
+  <main class="community-main">
+    <section class="community-hero">
+      <p class="community-eyebrow">CONNECT. SUPPORT. BELONG. GROW.</p>
+      <h1>SafeSocial</h1>
+      <p>A supportive place to share a question, celebrate progress, and encourage one another.</p>
+    </section>
+
+    <p class="community-notice" id="pageNotice" role="status" aria-live="polite"></p>
+    <section class="community-composer" aria-labelledby="composerTitle" hidden>
+      <h2 id="composerTitle">Start a conversation</h2>
+      <form id="postForm">
+        <label class="sr-only" for="postBody">Your community post</label>
+        <textarea id="postBody" name="body" maxlength="3000" rows="4"
+          placeholder="Share an experience, ask a question, or encourage the community..." required></textarea>
+        <div class="composer-footer">
+          <span id="postCharacterCount">0 / 3000</span>
+          <button class="community-button" id="publishButton" type="submit">Share with the community</button>
+        </div>
+      </form>
+      <p class="community-safety-note">Please keep private health details and passwords out of public posts. Safe Minds is not an emergency service; contact local emergency services or a trusted professional if you are in immediate danger.</p>
+    </section>
+
+    <section class="community-feed-section" aria-labelledby="feedTitle" hidden>
+      <form class="community-search-form" id="communitySearchForm" role="search">
+        <label class="sr-only" for="communitySearchInput">Search SafeSocial posts and members</label>
+        <input id="communitySearchInput" type="search" maxlength="100"
+          placeholder="Search posts and members">
+        <button class="community-button community-button-secondary" id="clearCommunitySearch"
+          type="button">Clear</button>
+      </form>
+      <div class="community-search-results" id="communitySearchResults" hidden aria-live="polite"></div>
+      <button class="community-button community-button-secondary load-more" id="communitySearchMore"
+        type="button" hidden>Load more search results</button>
+      <div class="feed-heading">
+        <div>
+          <h2 id="feedTitle">Community feed</h2>
+          <p>New posts from verified members appear here.</p>
+        </div>
+        <button class="community-button community-button-secondary" id="refreshFeed" type="button">Refresh</button>
+      </div>
+      <div id="sharedPostContainer" hidden></div>
+      <div id="communityFeed" class="community-feed" aria-live="polite">
+        <div class="community-empty">Loading community posts…</div>
+      </div>
+      <button class="community-button community-button-secondary load-more" id="loadMoreButton" type="button" hidden>Load more posts</button>
+    </section>
+  </main>
+
+  <dialog id="reportDialog" class="report-dialog">
+    <form id="reportForm" method="dialog">
+      <h2>Report community content</h2>
+      <p>Reports are reviewed by an administrator. The person who posted the content will not see who reported it.</p>
+      <label for="reportReason">Reason</label>
+      <select id="reportReason" required>
+        <option value="harassment">Harassment or bullying</option>
+        <option value="spam">Spam</option>
+        <option value="misinformation">Misinformation</option>
+        <option value="unsafe_content">Unsafe content</option>
+        <option value="other">Other</option>
+      </select>
+      <label for="reportDetails">Additional context (optional)</label>
+      <textarea id="reportDetails" maxlength="1000" rows="4"></textarea>
+      <div class="report-actions">
+        <button class="community-button community-button-secondary" id="cancelReport" type="button">Cancel</button>
+        <button class="community-button" id="submitReport" type="submit">Submit report</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="public-footer">
+    Safer Minds supports connection and wellbeing; it is not an emergency-monitoring service.
+  </footer>
+  <script type="module" src="js/community.js"></script>
+  <script type="module" src="js/global-search.js"></script>
+</body>
+</html>

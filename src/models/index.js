@@ -181,11 +181,23 @@ function createModels(connection) {
     type: {
       type: String,
       required: true,
-      enum: ["chat_invitation", "invitation_accepted", "invitation_declined", "chat_message", "role_changed"]
+      enum: [
+        "chat_invitation",
+        "invitation_accepted",
+        "invitation_declined",
+        "chat_message",
+        "role_changed",
+        "community_comment",
+        "community_reaction"
+      ]
     },
     title: { type: String, required: true, maxlength: 120 },
     body: { type: String, required: true, maxlength: 240 },
-    resourceType: { type: String, required: true, enum: ["invitation", "conversation", "account"] },
+    resourceType: {
+      type: String,
+      required: true,
+      enum: ["invitation", "conversation", "account", "community_post", "community_comment"]
+    },
     resourceId: { type: String, required: true },
     createdAt: { type: Date, required: true, default: Date.now },
     readAt: { type: Date, default: null }
@@ -201,6 +213,149 @@ function createModels(connection) {
   notificationSchema.index({ createdAt: 1 }, {
     expireAfterSeconds: 180 * 24 * 60 * 60,
     name: "notifications_retention"
+  });
+
+  const communityPostSchema = new Schema({
+    _id: { type: String, required: true },
+    authorUserId: { type: String, ref: "User", required: true },
+    authorDisplayName: { type: String, required: true, maxlength: 80 },
+    body: { type: String, required: true, minlength: 1, maxlength: 3000 },
+    status: {
+      type: String,
+      required: true,
+      enum: ["published", "hidden", "removed"],
+      default: "published"
+    },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    editedAt: { type: Date, default: null },
+    deletedAt: { type: Date, default: null }
+  }, {
+    collection: "communityPosts",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  communityPostSchema.index({ status: 1, deletedAt: 1, createdAt: -1, _id: -1 }, {
+    name: "community_posts_feed"
+  });
+  communityPostSchema.index({ authorUserId: 1, createdAt: -1 }, {
+    name: "community_posts_author"
+  });
+  communityPostSchema.index({ body: "text" }, {
+    name: "community_posts_body_search"
+  });
+
+  const communityCommentSchema = new Schema({
+    _id: { type: String, required: true },
+    postId: { type: String, ref: "CommunityPost", required: true },
+    parentCommentId: { type: String, ref: "CommunityComment", default: null },
+    authorUserId: { type: String, ref: "User", required: true },
+    authorDisplayName: { type: String, required: true, maxlength: 80 },
+    body: { type: String, required: true, minlength: 1, maxlength: 1200 },
+    status: {
+      type: String,
+      required: true,
+      enum: ["published", "hidden", "removed"],
+      default: "published"
+    },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    deletedAt: { type: Date, default: null }
+  }, {
+    collection: "communityComments",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  communityCommentSchema.index({ postId: 1, status: 1, createdAt: 1, _id: 1 }, {
+    name: "community_comments_post"
+  });
+  communityCommentSchema.index({ parentCommentId: 1, createdAt: 1 }, {
+    name: "community_comments_replies"
+  });
+
+  const communityReactionSchema = new Schema({
+    _id: { type: String, required: true },
+    postId: { type: String, ref: "CommunityPost", required: true },
+    userId: { type: String, ref: "User", required: true },
+    type: {
+      type: String,
+      required: true,
+      enum: ["proud", "congratulations", "keep_going", "inspiring", "well_done"]
+    },
+    createdAt: { type: Date, required: true, default: Date.now }
+  }, {
+    collection: "communityReactions",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  communityReactionSchema.index({ postId: 1, userId: 1 }, {
+    unique: true,
+    name: "community_reactions_post_user_unique"
+  });
+  communityReactionSchema.index({ postId: 1, type: 1 }, {
+    name: "community_reactions_post_type"
+  });
+
+  const communityReportSchema = new Schema({
+    _id: { type: String, required: true },
+    reporterUserId: { type: String, ref: "User", required: true },
+    targetType: { type: String, required: true, enum: ["post", "comment"] },
+    targetId: { type: String, required: true },
+    reason: {
+      type: String,
+      required: true,
+      enum: ["harassment", "spam", "misinformation", "unsafe_content", "other"]
+    },
+    details: { type: String, default: "", maxlength: 1000 },
+    status: {
+      type: String,
+      required: true,
+      enum: ["pending", "under_review", "resolved", "rejected"],
+      default: "pending"
+    },
+    resolutionNote: { type: String, default: "", maxlength: 1000 },
+    reviewedByUserId: { type: String, ref: "User", default: null },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    resolvedAt: { type: Date, default: null }
+  }, {
+    collection: "communityReports",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  communityReportSchema.index({ targetType: 1, targetId: 1, reporterUserId: 1 }, {
+    unique: true,
+    name: "community_reports_reporter_target_unique"
+  });
+  communityReportSchema.index({ status: 1, createdAt: 1 }, {
+    name: "community_reports_moderation_queue"
+  });
+
+  const moderationActionSchema = new Schema({
+    _id: { type: String, required: true },
+    reportId: { type: String, ref: "CommunityReport", required: true },
+    actorUserId: { type: String, ref: "User", required: true },
+    targetType: { type: String, required: true, enum: ["post", "comment"] },
+    targetId: { type: String, required: true },
+    action: {
+      type: String,
+      required: true,
+      enum: ["under_review", "resolved", "rejected", "hidden", "removed", "restored"]
+    },
+    note: { type: String, default: "", maxlength: 1000 },
+    createdAt: { type: Date, required: true, default: Date.now }
+  }, {
+    collection: "moderationActions",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  moderationActionSchema.index({ reportId: 1, createdAt: 1 }, {
+    name: "moderation_actions_report"
   });
 
   const bootstrapSchema = new Schema({
@@ -227,6 +382,11 @@ function createModels(connection) {
     ChatMessage: connection.model("ChatMessage", messageSchema),
     AdminRoleAudit: connection.model("AdminRoleAudit", roleAuditSchema),
     Notification: connection.model("Notification", notificationSchema),
+    CommunityPost: connection.model("CommunityPost", communityPostSchema),
+    CommunityComment: connection.model("CommunityComment", communityCommentSchema),
+    CommunityReaction: connection.model("CommunityReaction", communityReactionSchema),
+    CommunityReport: connection.model("CommunityReport", communityReportSchema),
+    ModerationAction: connection.model("ModerationAction", moderationActionSchema),
     SystemRoleBootstrap: connection.model("SystemRoleBootstrap", bootstrapSchema)
   };
 }

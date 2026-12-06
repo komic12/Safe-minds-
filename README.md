@@ -34,8 +34,8 @@ npm run db:migrate
 npm start
 ```
 
-`npm run db:migrate` creates the MongoDB collections, document validators,
-and indexes. It does not import Firebase records.
+`npm run db:migrate` creates the MongoDB collections and indexes for the
+current Mongoose models. It does not import Firebase records.
 
 `npm start` builds the local Socket.IO browser module and serves the website
 and API at `http://localhost:3000`. If you use VS Code Live Server instead,
@@ -67,21 +67,102 @@ environment values, then run `npm run db:migrate` against that database.
 The health check remains unavailable until the database is connected. No
 deployment, DNS change or production data operation was performed.
 
+### SafeSocial: first Safe Minds 2.0 feature slice
+
+The verified-member SafeSocial feed is implemented as a tested vertical slice:
+
+- Text posts with cursor pagination, owner-only editing and soft deletion.
+- Comments and one-level replies, with comment ownership checks.
+- Encouraging reactions; a member may keep one reaction per post and toggle it off.
+- Sharing links to an individual post.
+- Private reports for posts/comments; administrators can review, hide, remove,
+  restore moderated content, and resolve or reject reports. Moderation actions
+  are recorded separately from private conversations and wellbeing data.
+- In-app notifications for comments/reactions and authenticated live feed
+  refreshes through the existing Socket.IO service.
+
+The feature uses the existing cookie/JWT session, CSRF, email-verification,
+Mongoose, notification and Socket.IO infrastructure. Its API routes are:
+
+- `GET|POST /api/community/posts`; `GET|PATCH|DELETE /api/community/posts/:postId`
+- `GET|POST /api/community/posts/:postId/comments`
+- `DELETE /api/community/comments/:commentId`
+- `POST /api/community/posts/:postId/reactions` (posting the selected reaction
+  again removes it)
+- `POST /api/community/reports`
+- `GET /api/admin/community/reports?status=pending|under_review|resolved|rejected|all`
+- `PATCH /api/admin/community/reports/:reportId` with a review status,
+  optional `contentAction` (`keep`, `hide`, `remove`, `restore`), and an audit note
+
+Authenticated Socket.IO clients join the `community:feed` room on connection;
+the server emits `community:changed` after a committed public feed change.
+
+This is not the complete Safe Minds 2.0 scope. Image upload/storage, relevance
+sorting, profile pages/links, nested discussion spaces, public chatrooms,
+events, challenges, mentorship, skill exchange, volunteering, study groups,
+polls, blocking/muting, notification preferences, and voice rooms remain
+unimplemented. Image and voice features require selecting and configuring
+external services; no fake upload or voice controls are presented.
+
+### Platform-wide search
+
+Search is connected to the website's real authenticated MongoDB data:
+
+- The global search on the student, counsellor, admin and SafeSocial pages
+  returns categorized results for verified members and published SafeSocial
+  text posts. It is debounced, supports category filters, clear/loading/error
+  states and incremental results.
+- Discover People searches verified members by display-name prefix and supports
+  debouncing, clear, empty/error states and pagination.
+- The Messages area searches only the signed-in member's own conversation list
+  by the other participant's name. It never searches or returns private message
+  bodies.
+- SafeSocial searches published post text and matching member display names;
+  results are paginated and hidden/removed posts are excluded.
+- Search terms are not saved as recent searches because queries may contain
+  sensitive wellbeing information.
+
+API endpoints:
+
+- `GET /api/search?q=...&page=1&limit=5` — global people and public-post results.
+- `GET /api/users/search?name=...&page=1&limit=20` — Discover People results.
+- `GET /api/community/search?q=...&page=1&limit=10` — SafeSocial post/member results.
+- `GET /api/conversations/search?q=...&page=1&limit=20` — only the caller's
+  conversations, matched against the other participant's display name.
+
+Search requires a signed-in, email-verified member, validates terms and limits,
+and is rate limited. Member results omit email and account details. Global
+search does not query conversations, messages, private journals or private
+wellbeing records. MongoDB uses the existing display-name index and a text
+index on SafeSocial post bodies; `npm run db:migrate` must create the new text
+index before deployment.
+
+This repository does not yet have persistent models/routes for usernames,
+interests/skills, Open Chats, Support Circles, events, challenges, mentoring,
+volunteering, study groups or Resource Centre materials. Those categories are
+therefore not shown as empty/mock search results. Search covers only existing
+implemented data and does not search SafeSocial comments or topics (neither
+has a dedicated searchable field). Add those modules and their privacy rules
+before extending global search to them.
+
 ### Migration status and data compatibility
 
 - Implemented in code: Express API, Mongoose models and indexes, health endpoint,
-  cookie/JWT authentication, bcrypt password hashing, role checks and audit,
-  first-admin bootstrap, website profile search, invitations, conversations,
-  messages and typing indicators.
-- Not yet verified against a real MongoDB Atlas cluster or SMTP: collection setup,
-  production cookie behavior, email delivery, and end-to-end website flows.
+  cookie/JWT authentication, bcrypt password hashing, email verification and
+  password reset, role checks and audit, first-admin bootstrap, website profile
+  search, invitations, conversations, messages, typing indicators, and the
+  SafeSocial slice above.
+- Atlas connectivity and the original model/index setup were verified using
+  supplied local credentials. The new SafeSocial models have only been tested
+  against the isolated in-memory replica set; their Atlas migration and all
+  SMTP/browser production flows remain unverified. No deployment was performed.
 - Not migrated: existing Firebase website accounts, invitations or chat
   history. Firebase passwords are not bcrypt hashes and cannot be copied as
   usable passwords. A data export/import and password-reset plan requires
   explicit review before any production data is read or changed.
-- Not implemented because the audited website only contained placeholders:
-  appointments, resource management, moderation, reports, and platform
-  settings. The Android app and its Firebase configuration remain untouched.
+- The moderation interface currently covers only SafeSocial post/comment
+  reports; broader user, room, event, and cross-platform moderation is not
+  implemented. The Android app and its Firebase configuration remain untouched.
 
 ## GitHub Pages and Android download
 

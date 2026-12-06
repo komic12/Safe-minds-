@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Safer Minds | Counsellor Dashboard</title>
   <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/search.css">
   <style>
     .chat-layout {
       display:grid;
@@ -38,6 +39,7 @@
   <aside class="sidebar">
     <div class="brand">Safer <span>Minds</span></div>
     <div class="nav-label">Counsellor workspace</div>
+    <a class="nav-link" href="community.html">SafeSocial</a>
     <a class="nav-link active" href="#overview">Overview</a>
     <a class="nav-link" href="#requests">Student requests</a>
     <a class="nav-link" href="#conversations">Conversations</a>
@@ -53,6 +55,7 @@
   <main>
     <header>
       <h2>Counsellor Dashboard</h2>
+      <div class="global-search dashboard-global-search" data-global-search></div>
       <div class="profile">Counsellor workspace</div>
     </header>
 
@@ -90,8 +93,19 @@
       <section id="conversations">
         <div class="section-title"><h2>My conversations</h2></div>
         <div class="chat-layout">
-          <aside class="chat-rooms" id="roomList">
-            <div class="empty-state">Loading rooms...</div>
+          <aside class="chat-rooms">
+            <label class="sr-only" for="conversationSearch">Search your conversations</label>
+            <div class="search-row conversation-search-row">
+              <input class="field-input" id="conversationSearch" type="search"
+                placeholder="Search conversations" maxlength="80">
+              <button class="action light" id="conversationSearchClear" type="button">Clear</button>
+            </div>
+            <div class="room-list" id="roomList">
+              <div class="empty-state">Loading rooms...</div>
+            </div>
+            <button class="action light" id="conversationLoadMore" type="button" hidden>
+              Load more conversations
+            </button>
           </aside>
           <section class="chat-conversation">
             <div class="chat-header" id="chatHeader"><strong>Select a conversation</strong></div>
@@ -144,5 +158,6 @@
   </main>
 </div>
 <script type="module" src="js/counsellor-dashboard.js"></script>
+<script type="module" src="js/global-search.js"></script>
 </body>
 </html>

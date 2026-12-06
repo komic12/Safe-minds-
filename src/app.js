@@ -1,4 +1,4 @@
-﻿
+
 const path = require("node:path");
 const express = require("express");
 const helmet = require("helmet");
@@ -13,14 +13,16 @@ const { createInvitationsRouter } = require("./routes/invitations");
 const { createConversationsRouter } = require("./routes/conversations");
 const { createNotificationsRouter } = require("./routes/notifications");
 const { createAdminRouter } = require("./routes/admin");
-
-const cr9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 = Object.values(require("./routes/bootstrap-admin"))[0];
+const { createBootstrapAdminRouter } = require("./routes/bootstrap-admin");
+const { createCommunityRouter } = require("./routes/community");
+const { createSearchRouter } = require("./routes/search");
+const { createMailer } = require("./services/mailer");
 const { requireCsrf } = require("./middleware/csrf");
 const { createAuthMiddleware } = require("./middleware/auth");
 const { requestId } = require("./middleware/request-id");
 const { errorHandler, AppError } = require("./utils/errors");
 
-function createApp({ env, database }) {
+function createApp({ env, database, mailer }) {
   if (!env || !database?.models) {
     throw new Error(
       "createApp requires validated environment and a MongoDB database."
@@ -128,11 +130,42 @@ function createApp({ env, database }) {
     }
   });
 
+  const communityLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 90,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many community requests. Try again shortly."
+      }
+    }
+  });
+
+  const searchLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 30,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many searches. Try again shortly."
+      }
+    }
+  });
+
   app.use("/api/auth", authLimiter);
   app.use("/api/admin", sensitiveActionLimiter);
   app.use("/api/invitations", invitationLimiter);
   app.use("/api/conversations", conversationLimiter);
   app.use("/api/notifications", conversationLimiter);
+  app.use("/api/community", communityLimiter);
+  app.use("/api/search", searchLimiter);
+  app.use("/api/users/search", searchLimiter);
+  app.use("/api/conversations/search", searchLimiter);
+  app.use("/api/community/search", searchLimiter);
 
   app.use("/api/health", createHealthRouter(database));
 
@@ -140,18 +173,28 @@ function createApp({ env, database }) {
 
   app.use("/api/auth", createAuthRouter({
     env,
-    database
+    database,
+    mailer: mailer || createMailer(env)
   }));
 
   const auth = createAuthMiddleware({ env, database });
 
-  app.use("/api/users", auth.requireAuth, createUsersRouter({ database }));
+  app.use("/api/users", auth.requireAuth, createUsersRouter({
+    database,
+    requireEmailVerified: auth.requireEmailVerified
+  }));
+  app.use(
+    "/api/search",
+    auth.requireAuth,
+    auth.requireEmailVerified,
+    createSearchRouter({ database })
+  );
 
   // Authentication is required, but email verification is not.
   app.use(
     "/api/admin",
     auth.requireAuth,
-    cr9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8({ database, env })
+    createBootstrapAdminRouter({ database, env })
   );
 
   app.use(
@@ -163,13 +206,23 @@ function createApp({ env, database }) {
   app.use(
     "/api/conversations",
     auth.requireAuth,
-    createConversationsRouter({ database })
+    createConversationsRouter({
+      database,
+      requireEmailVerified: auth.requireEmailVerified
+    })
   );
 
   app.use(
     "/api/notifications",
     auth.requireAuth,
     createNotificationsRouter({ database })
+  );
+
+  app.use(
+    "/api/community",
+    auth.requireAuth,
+    auth.requireEmailVerified,
+    createCommunityRouter({ database })
   );
 
   app.use(

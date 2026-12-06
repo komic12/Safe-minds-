@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Safer Minds | Admin Dashboard</title>
   <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/search.css">
   <style>
     .admin-table-wrap { overflow-x:auto }
     .role-select { border:1px solid #dce5eb;border-radius:8px;padding:8px; }
@@ -33,6 +34,7 @@
   <main>
     <header>
       <h2>Administrator Dashboard</h2>
+      <div class="global-search dashboard-global-search" data-global-search></div>
       <div class="profile">Platform administration</div>
     </header>
 
@@ -55,7 +57,7 @@
         </div>
         <div class="card">
           <small>Community reports</small>
-          <h2>—</h2>
+          <h2 id="communityReportsCount">—</h2>
           <p>Reports requiring moderation.</p>
         </div>
       </div>
@@ -83,8 +85,19 @@
       <section id="moderation">
         <div class="section-title"><h2>Community moderation</h2></div>
         <div class="panel">
-          <p>Review reports and handle community safety concerns.</p>
-          <p class="status">No moderation records are currently integrated.</p>
+          <p>Review reports for public community posts and comments. Private conversations and wellbeing records are not included.</p>
+          <label for="moderationStatusFilter">Show reports</label>
+          <select class="role-select" id="moderationStatusFilter">
+            <option value="pending">Pending</option>
+            <option value="under_review">Under review</option>
+            <option value="resolved">Resolved</option>
+            <option value="rejected">Rejected</option>
+            <option value="all">All</option>
+          </select>
+          <button class="action light" id="refreshReports" type="button">Refresh</button>
+          <div class="admin-table-wrap" id="moderationReportList" aria-live="polite">
+            <div class="empty-state">Loading reports...</div>
+          </div>
         </div>
       </section>
 
@@ -110,11 +123,12 @@
       </section>
 
       <div class="notice">
-        User role assignments are enforced by the server and require an authenticated administrator. Moderation, reporting, and platform settings are not implemented yet.
+        Role assignment and public community moderation require an authenticated administrator. Moderation actions are recorded for audit.
       </div>
     </div>
   </main>
 </div>
 <script type="module" src="js/admin-dashboard.js"></script>
+<script type="module" src="js/global-search.js"></script>
 </body>
 </html>

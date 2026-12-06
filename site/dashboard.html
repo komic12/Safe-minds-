@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Dashboard | Safer Minds</title>
   <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/search.css">
   <style>
     .student-layout { min-height: 100vh; }
     .student-layout .sidebar { position: sticky; top: 0; height: 100vh; }
@@ -23,11 +24,6 @@
       display: flex;
       align-items: center;
       gap: 12px;
-    }
-    .search-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
     }
     .field-input {
       width: 100%;
@@ -122,6 +118,7 @@
     <button class="nav-link sidebar-action" data-view="invitations">Invitations</button>
     <button class="nav-link sidebar-action" data-view="chat">Chat</button>
     <button class="nav-link sidebar-action" data-view="wellbeing">Wellbeing</button>
+    <a class="nav-link" href="community.html">SafeSocial</a>
     <div class="nav-label">Account</div>
     <button class="nav-link sidebar-action" id="logoutButton">Sign out</button>
   </aside>
@@ -129,6 +126,7 @@
   <main>
     <header>
       <h2 id="pageTitle">Student Dashboard</h2>
+      <div class="global-search dashboard-global-search" data-global-search></div>
       <div class="profile" id="headerProfile">Loading...</div>
     </header>
 
@@ -184,13 +182,15 @@
           <p>Member directories are visible only to signed-in Safer Minds users.</p>
         </div>
         <div class="panel">
-          <div class="search-row">
+          <div class="search-row member-search-row">
             <input class="field-input" id="memberSearch" placeholder="Search by name" minlength="2">
             <button class="action" id="memberSearchButton" type="button">Search</button>
+            <button class="action light" id="memberSearchClear" type="button">Clear</button>
           </div>
           <div class="member-list" id="memberResults" style="margin-top:16px">
             <div class="empty-state">Enter at least two letters to search.</div>
           </div>
+          <button class="action light" id="memberLoadMore" type="button" hidden>Load more members</button>
         </div>
       </section>
 
@@ -212,8 +212,19 @@
           <p>Private conversations are available only after an invitation is accepted.</p>
         </div>
         <div class="chat-layout">
-          <aside class="chat-rooms" id="roomList">
-            <div class="empty-state">Loading rooms...</div>
+          <aside class="chat-rooms">
+            <label class="sr-only" for="conversationSearch">Search your conversations</label>
+            <div class="search-row conversation-search-row">
+              <input class="field-input" id="conversationSearch" type="search"
+                placeholder="Search conversations" maxlength="80">
+              <button class="action light" id="conversationSearchClear" type="button">Clear</button>
+            </div>
+            <div class="room-list" id="roomList">
+              <div class="empty-state">Loading rooms...</div>
+            </div>
+            <button class="action light" id="conversationLoadMore" type="button" hidden>
+              Load more conversations
+            </button>
           </aside>
           <section class="chat-conversation">
             <div class="chat-header" id="chatHeader">
@@ -273,5 +284,6 @@
 </div>
 
 <script type="module" src="js/student-dashboard.js"></script>
+<script type="module" src="js/global-search.js"></script>
 </body>
 </html>

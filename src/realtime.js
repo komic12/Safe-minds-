@@ -56,6 +56,7 @@ function createRealtimeServer(server, { database, env }) {
       socket.data.displayName = user.displayName;
       await socket.join(`user:${socket.data.userId}`);
       await socket.join(`session:${socket.data.sessionId}`);
+      await socket.join("community:feed");
       socket.data.accessExpiresAt = claims.exp * 1000;
       next();
     } catch (error) {

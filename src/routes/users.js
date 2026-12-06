@@ -1,6 +1,7 @@
 const express = require("express");
 const { z } = require("zod");
 const { AppError } = require("../utils/errors");
+const { findPeople, parseSearchParams } = require("../services/search");
 
 const profileSchema = z.object({
   displayName: z.string().trim().min(2).max(80)
@@ -18,11 +19,7 @@ function userResponse(user) {
   };
 }
 
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function createUsersRouter({ database }) {
+function createUsersRouter({ database, requireEmailVerified }) {
   const router = express.Router();
   const { User } = database.models;
 
@@ -61,38 +58,17 @@ function createUsersRouter({ database }) {
     response.json({ user: userResponse(result) });
   });
 
-  router.get("/search", async (request, response) => {
-    const rawName = typeof request.query.name === "string"
-      ? request.query.name.trim().toLowerCase()
-      : "";
-    if (
-      rawName.length < 2 ||
-      rawName.length > 80 ||
-      /[\\%_]/.test(rawName)
-    ) {
-      throw new AppError(
-        400,
-        "invalid_search",
-        "Search text must be 2 to 80 characters and cannot contain wildcard characters."
-      );
-    }
-
-    const members = await User.find({
-      _id: { $ne: request.auth.userId },
-      disabledAt: null,
-      displayNameLower: { $regex: `^${escapeRegex(rawName)}` }
-    }).select("displayName role counsellorVerified displayNameLower")
-      .sort({ displayNameLower: 1 })
-      .limit(20)
-      .lean()
-      .exec();
+  router.get("/search", requireEmailVerified, async (request, response) => {
+    const search = parseSearchParams({
+      q: request.query.name,
+      page: request.query.page,
+      limit: request.query.limit ?? 20
+    }, { limit: 20 });
+    const members = await findPeople(User, request.auth.userId, search);
     response.json({
-      members: members.map(user => ({
-        id: user._id,
-        displayName: user.displayName,
-        role: user.role,
-        counsellorVerified: user.counsellorVerified
-      }))
+      members: members.items,
+      hasMore: members.hasMore,
+      nextPage: members.hasMore ? search.page + 1 : null
     });
   });
 

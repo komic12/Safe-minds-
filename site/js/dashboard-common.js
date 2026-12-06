@@ -5,6 +5,9 @@ const state = {
   user: null,
   profile: null,
   conversations: [],
+  conversationSearch: "",
+  conversationSearchPage: 1,
+  conversationSearchHasMore: false,
   selectedConversationId: null,
   messages: [],
   messageIds: new Set(),
@@ -12,6 +15,8 @@ const state = {
   socket: null,
   typingTimer: null
 };
+let conversationLoadVersion = 0;
+let conversationSearchTimer;
 
 function showProfileMessage(text, isError = false) {
   const element = document.getElementById("profileMessage");
@@ -272,9 +277,35 @@ async function loadNotifications() {
   }
 }
 
-async function loadConversations() {
-  const result = await apiRequest("/conversations");
-  state.conversations = result.conversations;
+async function loadConversations(searchQuery = state.conversationSearch, { append = false } = {}) {
+  const search = searchQuery.trim();
+  state.conversationSearch = search;
+  const version = ++conversationLoadVersion;
+  if (search.length === 1) {
+    state.conversations = [];
+    state.conversationSearchHasMore = false;
+    renderConversations();
+    return;
+  }
+
+  let result;
+  if (search.length >= 2) {
+    const page = append ? state.conversationSearchPage + 1 : 1;
+    const query = new URLSearchParams({ q: search, page: String(page), limit: "20" });
+    result = await apiRequest(`/conversations/search?${query}`);
+    if (version !== conversationLoadVersion) return;
+    state.conversationSearchPage = page;
+    state.conversationSearchHasMore = result.hasMore;
+    state.conversations = append
+      ? state.conversations.concat(result.conversations)
+      : result.conversations;
+  } else {
+    result = await apiRequest("/conversations");
+    if (version !== conversationLoadVersion) return;
+    state.conversationSearchPage = 1;
+    state.conversationSearchHasMore = false;
+    state.conversations = result.conversations;
+  }
   renderConversations();
 }
 
@@ -306,7 +337,57 @@ function renderConversations() {
     list.appendChild(row);
   }
 
-  if (state.conversations.length === 0) showEmpty(list, "No accepted conversations.");
+  if (state.conversations.length === 0) {
+    const message = state.conversationSearch.length === 1
+      ? "Enter at least two characters to search conversations."
+      : state.conversationSearch
+        ? "No conversations match this search."
+        : "No accepted conversations.";
+    showEmpty(list, message);
+  }
+  const loadMore = document.getElementById("conversationLoadMore");
+  if (loadMore) {
+    loadMore.hidden = !state.conversationSearch || !state.conversationSearchHasMore;
+  }
+}
+
+function observeConversationSearch() {
+  const input = document.getElementById("conversationSearch");
+  if (!input) return;
+  const list = document.getElementById("roomList");
+  const clear = document.getElementById("conversationSearchClear");
+  const loadMore = document.getElementById("conversationLoadMore");
+  input.addEventListener("input", () => {
+    state.conversationSearch = input.value.trim();
+    clearTimeout(conversationSearchTimer);
+    if (state.conversationSearch.length < 2) {
+      loadConversations(state.conversationSearch).catch(error => {
+        showEmpty(list, getSafeErrorMessage(error));
+      });
+      return;
+    }
+    showEmpty(list, "Searching conversations...");
+    conversationSearchTimer = setTimeout(() => {
+      loadConversations(state.conversationSearch).catch(error => {
+        showEmpty(list, getSafeErrorMessage(error));
+      });
+    }, 300);
+  });
+  clear?.addEventListener("click", () => {
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+  });
+  loadMore?.addEventListener("click", async () => {
+    loadMore.disabled = true;
+    try {
+      await loadConversations(state.conversationSearch, { append: true });
+    } catch (error) {
+      showEmpty(list, getSafeErrorMessage(error));
+    } finally {
+      loadMore.disabled = false;
+    }
+  });
 }
 
 async function loadMessages(conversationId, cursor = null, prepend = false) {
@@ -467,6 +548,7 @@ export async function initializeDashboard({ user, role }) {
   await loadProfile();
   observeProfileForm();
   observeComposer();
+  observeConversationSearch();
   observeLogout();
   observeSocket();
 
@@ -487,10 +569,10 @@ export async function initializeDashboard({ user, role }) {
   }
 }
 
-export async function searchMembers(name) {
-  const query = new URLSearchParams({ name });
+export async function searchMembers(name, page = 1) {
+  const query = new URLSearchParams({ name, page: String(page), limit: "20" });
   const response = await apiRequest(`/users/search?${query}`);
-  return response.members;
+  return response;
 }
 
 export async function sendInvitation(targetUserId) {

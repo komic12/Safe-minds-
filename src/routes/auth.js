@@ -18,6 +18,13 @@ const {
   hashToken
 } = require("../services/crypto-tokens");
 
+const emailSchema = z.object({
+  email: z.string().trim().email().max(254)
+}).strict();
+const tokenSchema = z.object({
+  token: z.string().min(32).max(256)
+}).strict();
+
 function fitsBcryptLimit(password) {
   return Buffer.byteLength(password, "utf8") <= 72;
 }
@@ -36,6 +43,9 @@ const registerSchema = z.object({
 const credentialsSchema = z.object({
   email: z.string().trim().email().max(254),
   password: z.string().min(1).max(128).refine(fitsBcryptLimit)
+}).strict();
+const resetSchema = tokenSchema.extend({
+  password: newPasswordSchema
 }).strict();
 
 function parse(schema, body) {
@@ -79,9 +89,46 @@ function publicUser(user) {
   };
 }
 
-function createAuthRouter({ database, env }) {
+function requireEmailDelivery(mailer) {
+  if (!mailer || (typeof mailer.isConfigured === "function" && !mailer.isConfigured())) {
+    throw new AppError(
+      503,
+      "email_delivery_unavailable",
+      "Email delivery is not configured. Contact the site administrator."
+    );
+  }
+}
+
+async function issueActionToken(database, { userId, purpose, token, expiresAt }) {
+  const { User, AuthActionToken } = database.models;
+  await database.withTransaction(async session => {
+    const user = await User.updateOne(
+      { _id: userId, disabledAt: null },
+      { $inc: { authVersion: 1 }, $set: { updatedAt: new Date() } },
+      { session, runValidators: true }
+    ).exec();
+    if (user.matchedCount !== 1) {
+      throw new AppError(404, "account_not_found", "That account could not be found.");
+    }
+    await AuthActionToken.updateMany(
+      { userId, purpose, consumedAt: null },
+      { $set: { consumedAt: new Date() } },
+      { session }
+    ).exec();
+    await AuthActionToken.create([{
+      _id: hashToken(token),
+      userId,
+      purpose,
+      expiresAt,
+      consumedAt: null,
+      createdAt: new Date()
+    }], { session });
+  });
+}
+
+function createAuthRouter({ database, env, mailer }) {
   const router = express.Router();
-  const { User, AuthSession } = database.models;
+  const { User, AuthSession, AuthActionToken } = database.models;
 
   router.get("/csrf", (request, response) => {
     const csrfToken = issueCsrfToken(request, response, env);
@@ -91,6 +138,7 @@ function createAuthRouter({ database, env }) {
   // Register an account without email verification or SMTP.
   router.post("/register", async (request, response, next) => {
     try {
+      requireEmailDelivery(mailer);
       const input = parse(registerSchema, request.body);
 
       const displayName = input.displayName.trim();
@@ -99,12 +147,15 @@ function createAuthRouter({ database, env }) {
       const passwordHash = await bcrypt.hash(input.password, 12);
 
       let user;
+      let actionToken;
 
       for (let attempt = 0; attempt < 3; attempt++) {
+        const userId = randomUUID();
         const now = new Date();
+        actionToken = createOpaqueToken();
 
         user = {
-          _id: randomUUID(),
+          _id: userId,
           email,
           emailLower,
           passwordHash,
@@ -114,7 +165,7 @@ function createAuthRouter({ database, env }) {
           inviteCode: createInviteCode(),
           role: "student",
           counsellorVerified: false,
-          emailVerifiedAt: now,
+          emailVerifiedAt: null,
           createdAt: now,
           updatedAt: now,
           disabledAt: null,
@@ -124,6 +175,14 @@ function createAuthRouter({ database, env }) {
         try {
           await database.withTransaction(async session => {
             await User.create([user], { session });
+            await AuthActionToken.create([{
+              _id: hashToken(actionToken),
+              userId,
+              purpose: "verify_email",
+              expiresAt: new Date(Date.now() + env.VERIFY_TOKEN_MINUTES * 60000),
+              consumedAt: null,
+              createdAt: now
+            }], { session });
           });
 
           break;
@@ -156,8 +215,17 @@ function createAuthRouter({ database, env }) {
         );
       }
 
+      const link = new URL("/verify-email.html", env.PUBLIC_APP_URL);
+      link.searchParams.set("token", actionToken);
+      try {
+        await mailer.sendVerification(email, link.toString());
+      } catch (error) {
+        next(error);
+        return;
+      }
+
       response.status(201).json({
-        message: "Account created successfully. You can now sign in.",
+        message: "Account created. Check your email to verify your address.",
         user: publicUser(user)
       });
     } catch (error) {
@@ -184,6 +252,14 @@ function createAuthRouter({ database, env }) {
           401,
           "invalid_credentials",
           "Email or password is incorrect."
+        );
+      }
+
+      if (!user.emailVerifiedAt) {
+        throw new AppError(
+          403,
+          "email_not_verified",
+          "Verify your email address before signing in."
         );
       }
 
@@ -406,6 +482,183 @@ function createAuthRouter({ database, env }) {
 
       clearSessionCookies(response, env);
       response.status(204).end();
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/verify-email", async (request, response, next) => {
+    try {
+      const { token } = parse(tokenSchema, request.body);
+      const tokenHash = hashToken(token);
+      const now = new Date();
+      const candidate = await AuthActionToken.findOne({
+        _id: tokenHash,
+        purpose: "verify_email",
+        consumedAt: null,
+        expiresAt: { $gt: now }
+      }).lean().exec();
+      if (!candidate) {
+        throw new AppError(400, "invalid_token", "This verification link is invalid or expired.");
+      }
+
+      await database.withTransaction(async session => {
+        const user = await User.findOneAndUpdate(
+          { _id: candidate.userId, disabledAt: null, emailVerifiedAt: null },
+          {
+            $set: { emailVerifiedAt: now, updatedAt: now },
+            $inc: { authVersion: 1 }
+          },
+          { session, returnDocument: "after", runValidators: true }
+        ).lean().exec();
+        if (!user) {
+          throw new AppError(400, "invalid_token", "This verification link is invalid or expired.");
+        }
+        const claimed = await AuthActionToken.updateOne(
+          {
+            _id: tokenHash,
+            purpose: "verify_email",
+            consumedAt: null,
+            expiresAt: { $gt: now }
+          },
+          { $set: { consumedAt: now } },
+          { session }
+        ).exec();
+        if (claimed.modifiedCount !== 1) {
+          throw new AppError(400, "invalid_token", "This verification link is invalid or expired.");
+        }
+        await AuthActionToken.updateMany(
+          { userId: candidate.userId, purpose: "verify_email", consumedAt: null },
+          { $set: { consumedAt: now } },
+          { session }
+        ).exec();
+      });
+      response.json({ verified: true });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/verification/resend", async (request, response, next) => {
+    try {
+      requireEmailDelivery(mailer);
+      const { email: rawEmail } = parse(emailSchema, request.body);
+      const email = rawEmail.trim();
+      const user = await User.findOne({
+        emailLower: normalizeEmail(email),
+        emailVerifiedAt: null,
+        disabledAt: null
+      }).select("_id").lean().exec();
+      if (user) {
+        const token = createOpaqueToken();
+        await issueActionToken(database, {
+          userId: user._id,
+          purpose: "verify_email",
+          token,
+          expiresAt: new Date(Date.now() + env.VERIFY_TOKEN_MINUTES * 60000)
+        });
+        const link = new URL("/verify-email.html", env.PUBLIC_APP_URL);
+        link.searchParams.set("token", token);
+        await mailer.sendVerification(email, link.toString());
+      }
+      response.json({
+        message: "If the account needs verification, a new link has been sent."
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/password-reset/request", async (request, response, next) => {
+    try {
+      requireEmailDelivery(mailer);
+      const { email: rawEmail } = parse(emailSchema, request.body);
+      const email = rawEmail.trim();
+      const user = await User.findOne({
+        emailLower: normalizeEmail(email),
+        disabledAt: null
+      }).select("_id").lean().exec();
+      if (user) {
+        const token = createOpaqueToken();
+        await issueActionToken(database, {
+          userId: user._id,
+          purpose: "reset_password",
+          token,
+          expiresAt: new Date(Date.now() + env.RESET_TOKEN_MINUTES * 60000)
+        });
+        const link = new URL("/forgot-password.html", env.PUBLIC_APP_URL);
+        link.searchParams.set("token", token);
+        await mailer.sendPasswordReset(email, link.toString());
+      }
+      response.json({
+        message: "If an account exists for that email, a password reset link has been sent."
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/password-reset/complete", async (request, response, next) => {
+    try {
+      const input = parse(resetSchema, request.body);
+      const tokenHash = hashToken(input.token);
+      const now = new Date();
+      const candidate = await AuthActionToken.findOne({
+        _id: tokenHash,
+        purpose: "reset_password",
+        consumedAt: null,
+        expiresAt: { $gt: now }
+      }).lean().exec();
+      if (!candidate) {
+        throw new AppError(400, "invalid_token", "This password-reset link is invalid or expired.");
+      }
+      const passwordHash = await bcrypt.hash(input.password, 12);
+
+      await database.withTransaction(async session => {
+        const user = await User.findOneAndUpdate(
+          { _id: candidate.userId, disabledAt: null },
+          {
+            $set: {
+              passwordHash,
+              passwordResetRequired: false,
+              updatedAt: now
+            },
+            $inc: { authVersion: 1 }
+          },
+          { session, returnDocument: "after", runValidators: true }
+        ).lean().exec();
+        if (!user) {
+          throw new AppError(400, "invalid_token", "This password-reset link is invalid or expired.");
+        }
+        const claimed = await AuthActionToken.updateOne(
+          {
+            _id: tokenHash,
+            purpose: "reset_password",
+            consumedAt: null,
+            expiresAt: { $gt: now }
+          },
+          { $set: { consumedAt: now } },
+          { session }
+        ).exec();
+        if (claimed.modifiedCount !== 1) {
+          throw new AppError(400, "invalid_token", "This password-reset link is invalid or expired.");
+        }
+        await AuthActionToken.updateMany(
+          { userId: candidate.userId, purpose: "reset_password", consumedAt: null },
+          { $set: { consumedAt: now } },
+          { session }
+        ).exec();
+        await AuthSession.updateMany(
+          { userId: candidate.userId, revokedAt: null },
+          { $set: { revokedAt: now } },
+          { session }
+        ).exec();
+      });
+
+      const io = request.app.get("io");
+      if (io) io.in(`user:${candidate.userId}`).disconnectSockets(true);
+      clearSessionCookies(response, env);
+      response.json({ passwordReset: true });
     } catch (error) {
       next(error);
     }

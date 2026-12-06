@@ -2,11 +2,17 @@ const express = require("express");
 const { randomUUID } = require("node:crypto");
 const { z } = require("zod");
 const { AppError } = require("../utils/errors");
+const { escapeRegex } = require("../services/search");
 
 const messageSchema = z.object({
   text: z.string().trim().min(1).max(2000)
 }).strict();
 const pageSizeSchema = z.coerce.number().int().min(1).max(100).default(50);
+const conversationSearchSchema = z.object({
+  q: z.string().trim().min(2).max(80),
+  page: z.coerce.number().int().min(1).max(100).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20)
+}).strict();
 
 function parseCursor(value) {
   if (typeof value !== "string" || value.length > 512) return null;
@@ -40,7 +46,7 @@ function publicMessage(message) {
   };
 }
 
-function createConversationsRouter({ database }) {
+function createConversationsRouter({ database, requireEmailVerified }) {
   const router = express.Router();
   const {
     Conversation,
@@ -88,6 +94,90 @@ function createConversationsRouter({ database }) {
           }
         }];
       })
+    });
+  });
+
+  router.get("/search", requireEmailVerified, async (request, response) => {
+    const parsed = conversationSearchSchema.safeParse(request.query);
+    if (!parsed.success) {
+      throw new AppError(400, "invalid_search", "Conversation search text must be 2 to 80 characters.");
+    }
+    const offset = (parsed.data.page - 1) * parsed.data.limit;
+    const found = await ConversationParticipant.aggregate([
+      { $match: { userId: request.auth.userId } },
+      {
+        $lookup: {
+          from: ConversationParticipant.collection.name,
+          let: { conversationId: "$conversationId" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$conversationId", "$$conversationId"] },
+                    { $ne: ["$userId", request.auth.userId] },
+                    {
+                      $regexMatch: {
+                        input: "$displayNameSnapshot",
+                        regex: `^${escapeRegex(parsed.data.q)}`,
+                        options: "i"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              $project: {
+                userId: 1,
+                displayNameSnapshot: 1,
+                counsellorVerifiedSnapshot: 1
+              }
+            },
+            { $limit: 1 }
+          ],
+          as: "counterpart"
+        }
+      },
+      { $unwind: "$counterpart" },
+      {
+        $lookup: {
+          from: Conversation.collection.name,
+          localField: "conversationId",
+          foreignField: "_id",
+          as: "conversation"
+        }
+      },
+      { $unwind: "$conversation" },
+      {
+        $sort: {
+          "conversation.lastMessageAt": -1,
+          "conversation.createdAt": -1,
+          conversationId: 1
+        }
+      },
+      { $skip: offset },
+      { $limit: parsed.data.limit + 1 },
+      {
+        $project: {
+          _id: 0,
+          id: "$conversation._id",
+          relationship: "$conversation.relationship",
+          createdAt: "$conversation.createdAt",
+          lastMessageAt: "$conversation.lastMessageAt",
+          otherUser: {
+            id: "$counterpart.userId",
+            displayName: "$counterpart.displayNameSnapshot",
+            counsellorVerified: "$counterpart.counsellorVerifiedSnapshot"
+          }
+        }
+      }
+    ]).exec();
+    const hasMore = found.length > parsed.data.limit;
+    response.json({
+      conversations: found.slice(0, parsed.data.limit),
+      hasMore,
+      nextPage: hasMore ? parsed.data.page + 1 : null
     });
   });
 

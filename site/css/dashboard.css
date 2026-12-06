@@ -75,6 +75,7 @@ header h2 { margin: 0; font-size: 19px; }
   text-decoration: none;
   margin: 5px 5px 5px 0;
 }
+.action[hidden] { display: none; }
 .action.light { background: #e5f5f3; color: #087e83; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 13px 10px; text-align: left; border-bottom: 1px solid #e8eef1; }

@@ -47,7 +47,7 @@ async function getCsrfToken() {
 
 export async function apiRequest(
   path,
-  { method = "GET", body, headers = {} } = {},
+  { method = "GET", body, headers = {}, signal } = {},
   retryAfterRefresh = true
 ) {
   const requestHeaders = new Headers(headers);
@@ -62,7 +62,8 @@ export async function apiRequest(
     method,
     credentials: "include",
     headers: requestHeaders,
-    body: body === undefined ? undefined : JSON.stringify(body)
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal
   });
   if (
     response.status === 401 &&
@@ -70,7 +71,7 @@ export async function apiRequest(
     !path.startsWith("/auth/")
   ) {
     await apiRequest("/auth/refresh", { method: "POST" }, false);
-    return apiRequest(path, { method, body, headers }, false);
+    return apiRequest(path, { method, body, headers, signal }, false);
   }
   if (response.status === 204) return null;
 
