@@ -1,3 +1,4 @@
+
 const { z } = require("zod");
 
 const schema = z.object({
@@ -25,6 +26,7 @@ const schema = z.object({
 
 function loadEnv(source = process.env) {
   const parsed = schema.safeParse(source);
+
   if (!parsed.success) {
     const details = parsed.error.issues
       .map(issue => `${issue.path.join(".")}: ${issue.message}`)
@@ -34,31 +36,49 @@ function loadEnv(source = process.env) {
 
   const env = parsed.data;
   const ttlMatch = /^(\d+)([smhd])$/.exec(env.JWT_ACCESS_TTL);
-  const ttlMultiplier = { s: 1000, m: 60000, h: 3600000, d: 86400000 }[ttlMatch[2]];
+  const ttlMultiplier = {
+    s: 1000,
+    m: 60000,
+    h: 3600000,
+    d: 86400000
+  }[ttlMatch[2]];
+
   const accessTokenTtlMs = Number(ttlMatch[1]) * ttlMultiplier;
-  if (!Number.isSafeInteger(accessTokenTtlMs) || accessTokenTtlMs < 60000 || accessTokenTtlMs > 86400000) {
+
+  if (
+    !Number.isSafeInteger(accessTokenTtlMs) ||
+    accessTokenTtlMs < 60000 ||
+    accessTokenTtlMs > 86400000
+  ) {
     throw new Error("JWT_ACCESS_TTL must be between 1 minute and 1 day.");
   }
+
   const allowedOrigins = env.CORS_ORIGINS.split(",")
     .map(origin => origin.trim())
     .filter(Boolean);
+
   for (const origin of allowedOrigins) {
     let parsedOrigin;
+
     try {
       parsedOrigin = new URL(origin);
     } catch {
       throw new Error("CORS_ORIGINS must contain valid origin URLs.");
     }
+
     if (
       parsedOrigin.origin !== origin ||
       parsedOrigin.username ||
       parsedOrigin.password
     ) {
-      throw new Error("CORS_ORIGINS entries must be plain origins without paths or credentials.");
+      throw new Error(
+        "CORS_ORIGINS entries must be plain origins without paths or credentials."
+      );
     }
   }
 
   const publicAppUrl = new URL(env.PUBLIC_APP_URL);
+
   if (
     publicAppUrl.username ||
     publicAppUrl.password ||
@@ -67,37 +87,22 @@ function loadEnv(source = process.env) {
     throw new Error("PUBLIC_APP_URL must be a secure HTTPS URL in production.");
   }
 
-  const hasAnySmtpSetting = [
-    env.SMTP_HOST,
-    env.SMTP_USER,
-    env.SMTP_PASS,
-    env.SMTP_FROM
-  ].some(Boolean);
-  const hasCompleteSmtpSettings = [
-    env.SMTP_HOST,
-    env.SMTP_USER,
-    env.SMTP_PASS,
-    env.SMTP_FROM
-  ].every(Boolean);
-
-  if (hasAnySmtpSetting && !hasCompleteSmtpSettings) {
-    throw new Error(
-      "SMTP_HOST, SMTP_USER, SMTP_PASS and SMTP_FROM must be configured together."
-    );
-  }
-
   if (env.NODE_ENV === "production") {
     const missing = [];
+
     if (!env.MONGODB_URI) missing.push("MONGODB_URI");
     if (!env.JWT_SECRET) missing.push("JWT_SECRET");
-    if (!hasCompleteSmtpSettings) {
-      missing.push("SMTP_HOST, SMTP_USER, SMTP_PASS and SMTP_FROM");
-    }
+
     if (!allowedOrigins.includes(publicAppUrl.origin)) {
-      throw new Error("PUBLIC_APP_URL origin must be included in CORS_ORIGINS.");
+      throw new Error(
+        "PUBLIC_APP_URL origin must be included in CORS_ORIGINS."
+      );
     }
+
     if (missing.length) {
-      throw new Error(`Missing production environment variables: ${missing.join(", ")}`);
+      throw new Error(
+        `Missing production environment variables: ${missing.join(", ")}`
+      );
     }
   }
 

