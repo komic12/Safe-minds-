@@ -1,231 +1,334 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#102a43">
-    <meta name="description" content="Safer Minds is a campus wellness companion for Android.">
-    <title>Safer Minds | Campus Wellness</title>
-    <style>
-      :root {
-        color-scheme: light;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #18324b;
-        background: #f4f9fc;
-      }
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safer Minds | Your Wellbeing Matters</title>
 
-      * { box-sizing: border-box; }
+<style>
+* { box-sizing: border-box; }
 
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background:
-          radial-gradient(ellipse at 82% 12%, #c8f2ee 0, transparent 34rem),
-          linear-gradient(145deg, #f7fbff, #eef7fa);
-      }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: #18324b;
+  background: #f5f8fa;
+}
 
-      main {
-        width: min(100% - 2rem, 1080px);
-        margin: 0 auto;
-        padding: 2rem 0 3rem;
-      }
+nav {
+  height: 75px;
+  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 7%;
+  border-bottom: 1px solid #e7edf1;
+}
 
-      header {
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
-        color: #102a43;
-        font-weight: 750;
-        letter-spacing: -0.03em;
-      }
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+  color: #102a43;
+}
 
-      .mark {
-        display: grid;
-        width: 2.8rem;
-        aspect-ratio: 1;
-        place-items: center;
-        border-radius: 0.9rem;
-        background: #d7f5f1;
-        color: #087e83;
-        font-size: 1.35rem;
-      }
+.logo span { color: #0b9b98; }
 
-      .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1.2fr) minmax(230px, 0.8fr);
-        gap: 3rem;
-        align-items: center;
-        padding: clamp(3rem, 9vw, 7rem) 0 4rem;
-      }
+.nav-links {
+  display: flex;
+  gap: 25px;
+  align-items: center;
+}
 
-      .eyebrow {
-        margin: 0 0 0.9rem;
-        color: #087e83;
-        font-size: 0.76rem;
-        font-weight: 800;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-      }
+.nav-links a {
+  text-decoration: none;
+  color: #526b7e;
+  font-size: 14px;
+}
 
-      h1 {
-        max-width: 12ch;
-        margin: 0;
-        color: #102a43;
-        font-size: clamp(2.8rem, 8vw, 5.4rem);
-        letter-spacing: -0.065em;
-        line-height: 0.98;
-      }
+.nav-button {
+  background: #087e83;
+  color: white !important;
+  padding: 12px 19px;
+  border-radius: 8px;
+}
 
-      .intro {
-        max-width: 39rem;
-        margin: 1.5rem 0 0;
-        color: #526b7e;
-        font-size: clamp(1.05rem, 2vw, 1.2rem);
-        line-height: 1.75;
-      }
+.hero {
+  text-align: center;
+  padding: 85px 20px 45px;
+  max-width: 850px;
+  margin: auto;
+}
 
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.8rem;
-        margin-top: 2rem;
-      }
+.eyebrow {
+  color: #087e83;
+  background: #e4f5f3;
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
 
-      .button {
-        display: inline-flex;
-        min-height: 3.1rem;
-        align-items: center;
-        justify-content: center;
-        padding: 0.8rem 1.25rem;
-        border: 1px solid transparent;
-        border-radius: 0.8rem;
-        background: #087e83;
-        color: white;
-        font-weight: 700;
-        text-decoration: none;
-        transition: background 140ms ease, transform 140ms ease;
-      }
+.hero h1 {
+  font-size: 48px;
+  line-height: 1.15;
+  margin: 23px 0 17px;
+  color: #102a43;
+}
 
-      .button:hover {
-        transform: translateY(-1px);
-        background: #06696d;
-      }
+.hero h1 span { color: #087e83; }
 
-      .button.secondary {
-        border-color: #cadce4;
-        background: white;
-        color: #18324b;
-      }
+.hero p {
+  color: #718494;
+  font-size: 17px;
+  line-height: 1.8;
+  max-width: 650px;
+  margin: auto;
+}
 
-      .button.secondary:hover { background: #f2f8fa; }
+.portal-section {
+  max-width: 1050px;
+  margin: 20px auto 85px;
+  padding: 0 22px;
+}
 
-      .card {
-        padding: 1.6rem;
-        border: 1px solid #deeaee;
-        border-radius: 1.3rem;
-        background: rgb(255 255 255 / 82%);
-        box-shadow: 0 1.5rem 4rem rgb(16 42 67 / 8%);
-      }
+.section-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
 
-      .card h2 {
-        margin: 0 0 1rem;
-        color: #102a43;
-        font-size: 1.1rem;
-      }
+.section-heading h2 {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
 
-      .features {
-        display: grid;
-        gap: 0.85rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
+.section-heading p {
+  color: #718494;
+  font-size: 14px;
+}
 
-      .features li {
-        display: flex;
-        gap: 0.7rem;
-        align-items: flex-start;
-        color: #526b7e;
-        line-height: 1.5;
-      }
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+}
 
-      .check { color: #087e83; font-weight: 900; }
+.portal-card {
+  background: white;
+  border: 1px solid #e3ebef;
+  border-radius: 16px;
+  padding: 32px;
+  text-decoration: none;
+  color: inherit;
+  transition: .2s ease;
+  box-shadow: 0 8px 25px #18324b08;
+}
 
-      .notice {
-        margin-top: 1.2rem;
-        padding: 0.9rem 1rem;
-        border-radius: 0.75rem;
-        background: #fff7e5;
-        color: #715418;
-        font-size: 0.88rem;
-        line-height: 1.55;
-      }
+.portal-card:hover {
+  transform: translateY(-5px);
+  border-color: #72c9c2;
+  box-shadow: 0 14px 35px #18324b12;
+}
 
-      footer {
-        padding-top: 1.3rem;
-        border-top: 1px solid #dce8ed;
-        color: #6a7f8d;
-        font-size: 0.88rem;
-        line-height: 1.6;
-      }
+.portal-icon {
+  width: 55px;
+  height: 55px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  background: #e5f5f3;
+  margin-bottom: 23px;
+}
 
-      footer a { color: #087e83; }
+.counsellor .portal-icon {
+  background: #edf0fa;
+}
 
-      @media (max-width: 720px) {
-        .hero {
-          grid-template-columns: 1fr;
-          gap: 2rem;
-          padding-top: 4rem;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <header>
-        <span class="mark" aria-hidden="true">+</span>
-        <span>Safer Minds</span>
-      </header>
+.portal-card h3 {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
 
-      <section class="hero" aria-labelledby="title">
-        <div>
-          <p class="eyebrow">Campus wellness companion</p>
-          <h1 id="title">A little more support, every day.</h1>
-          <p class="intro">
-            Check in with yourself, find practical wellbeing resources, and build
-            gentle routines with Safer Minds for Android.
-          </p>
-          <div class="actions">
-            <a class="button" href="downloads/safer-minds.apk" download>
-              Download for Android
-            </a>
-          </div>
-          <p class="intro">Android 8.0 or newer is required.</p>
-        </div>
+.portal-card p {
+  color: #718494;
+  line-height: 1.7;
+  font-size: 14px;
+  min-height: 70px;
+}
 
-        <aside class="card" aria-label="App features">
-          <h2>Designed for everyday wellbeing</h2>
-          <ul class="features">
-            <li><span class="check" aria-hidden="true">✓</span><span>Private, on-device mood check-ins and history</span></li>
-            <li><span class="check" aria-hidden="true">✓</span><span>Guided breathing and supportive resources</span></li>
-            <li><span class="check" aria-hidden="true">✓</span><span>Personal reminders and weekly class planning</span></li>
-            <li><span class="check" aria-hidden="true">✓</span><span>Optional community chat and AI Peer Pal</span></li>
-          </ul>
-          <p class="notice">
-            This is a debug/test APK, not a Play Store release. Firebase-powered
-            sign-in, chat, and AI features require the project’s Firebase
-            configuration. Safer Minds is not a substitute for professional or
-            emergency care.
-          </p>
-        </aside>
-      </section>
+.portal-features {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 25px;
+}
 
-      <footer>
-        Installing the APK may require allowing your browser to install apps
-        from this source in Android settings. Review the source and permissions
-        before installing. The APK is built from this repository whenever its
-        <code>main</code> branch is updated.
-      </footer>
-    </main>
-  </body>
+.portal-features li {
+  font-size: 13px;
+  color: #526b7e;
+  margin: 12px 0;
+}
+
+.portal-features li::before {
+  content: "✓";
+  color: #087e83;
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+.portal-action {
+  display: inline-block;
+  background: #087e83;
+  color: white;
+  padding: 13px 19px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.counsellor .portal-action {
+  background: #344c82;
+}
+
+.support-strip {
+  max-width: 1050px;
+  margin: 0 auto 75px;
+  background: #102a43;
+  color: white;
+  border-radius: 15px;
+  padding: 35px;
+  text-align: center;
+}
+
+.support-strip h2 { margin-top: 0; }
+
+.support-strip p {
+  color: #c0d2df;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+footer {
+  background: #102a43;
+  color: #c0d2df;
+  padding: 28px 7%;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media(max-width: 700px) {
+  nav { padding: 0 18px; }
+  .nav-links { gap: 12px; }
+  .nav-links a:not(.nav-button) { display: none; }
+  .hero { padding: 65px 20px 35px; }
+  .hero h1 { font-size: 35px; }
+  .hero p { font-size: 15px; }
+  .portal-grid { grid-template-columns: 1fr; }
+  .portal-card { padding: 25px; }
+  .support-strip { margin: 0 15px 55px; }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">Safer <span>Minds</span></div>
+
+  <div class="nav-links">
+    <a href="#portals">Our Portals</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="login.html" class="nav-button">Sign In</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">STUDENT WELLBEING PLATFORM</div>
+
+  <h1>Your wellbeing matters.<br>
+    <span>We are here for you.</span>
+  </h1>
+
+  <p>
+    Safer Minds provides a supportive digital environment
+    where students can care for their mental wellbeing and
+    connect with counsellors who are ready to support them.
+  </p>
+</section>
+
+<section class="portal-section" id="portals">
+
+  <div class="section-heading">
+    <h2>Choose your portal</h2>
+    <p>Select the portal that matches your role to continue.</p>
+  </div>
+
+  <div class="portal-grid">
+
+    <a href="login.html?portal=student" class="portal-card student">
+      <div class="portal-icon">🎓</div>
+
+      <h3>Student Portal</h3>
+
+      <p>
+        Your personal space to manage your wellbeing,
+        develop healthy habits and access support.
+      </p>
+
+      <ul class="portal-features">
+        <li>Daily mood check-ins and history</li>
+        <li>Guided breathing and wellbeing resources</li>
+        <li>AI Peer Pal support</li>
+        <li>Connect with the student community</li>
+        <li>Access counsellor support</li>
+      </ul>
+
+      <span class="portal-action">Continue as Student →</span>
+    </a>
+
+    <a href="login.html?portal=counsellor" class="portal-card counsellor">
+      <div class="portal-icon">🩺</div>
+
+      <h3>Counsellor Portal</h3>
+
+      <p>
+        A dedicated workspace for verified counsellors
+        to support students and manage their activities.
+      </p>
+
+      <ul class="portal-features">
+        <li>View student support requests</li>
+        <li>Manage conversations</li>
+        <li>Organise appointments</li>
+        <li>Access counselling resources</li>
+        <li>Manage your professional profile</li>
+      </ul>
+
+      <span class="portal-action">Continue as Counsellor →</span>
+    </a>
+
+  </div>
+</section>
+
+<section class="support-strip" id="about">
+  <h2>You don't have to face everything alone.</h2>
+  <p>
+    Whether you are a student looking for support or a
+    counsellor helping others, Safer Minds brings people
+    and wellbeing resources together.
+  </p>
+</section>
+
+<footer>
+  © 2026 Safer Minds. Your wellbeing matters.
+  <br>
+  <a href="privacy.html" style="color:#c0d2df">Privacy</a>
+  <a href="terms.html" style="color:#c0d2df">Terms</a>
+</footer>
+
+</body>
 </html>

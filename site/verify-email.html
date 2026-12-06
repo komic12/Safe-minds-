@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify Email | Safer Minds</title>
+  <link rel="stylesheet" href="css/public.css">
+</head>
+<body>
+  <nav class="public-nav">
+    <a class="public-logo" href="index.html">Safer <span>Minds</span></a>
+    <div class="public-links">
+      <a href="login.html">Sign in</a>
+    </div>
+  </nav>
+
+  <main class="public-main">
+    <section class="auth-card">
+      <h1>Verify your email</h1>
+      <p id="statusText">Checking your verification status...</p>
+      <div id="message" class="message" role="alert"></div>
+      <button class="primary-button" id="resendButton" type="button">Resend verification email</button>
+      <a class="secondary-link" href="login.html">Back to sign in</a>
+    </section>
+  </main>
+
+  <footer class="public-footer">
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+  </footer>
+
+  <script type="module">
+    import { auth } from "./firebase.js";
+    import { onAuthStateChanged, reload, sendEmailVerification } from
+      "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    const statusText = document.getElementById("statusText");
+    const message = document.getElementById("message");
+    const resendButton = document.getElementById("resendButton");
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        statusText.textContent = "Sign in to resend or check your verification email.";
+        return;
+      }
+
+      await reload(user);
+      if (user.emailVerified) {
+        statusText.textContent = "Your email is verified. You can now continue.";
+        message.textContent = "Verification complete.";
+        message.className = "message success";
+        resendButton.textContent = "Continue to sign in";
+      }
+    });
+
+    resendButton.addEventListener("click", async () => {
+      try {
+        if (!auth.currentUser) {
+          window.location.href = "login.html";
+          return;
+        }
+        await reload(auth.currentUser);
+        if (auth.currentUser.emailVerified) {
+          window.location.href = "login.html";
+          return;
+        }
+        await sendEmailVerification(auth.currentUser);
+        message.textContent = "A new verification email has been sent.";
+        message.className = "message success";
+      } catch (error) {
+        message.textContent = error.message;
+        message.className = "message error";
+      }
+    });
+  </script>
+</body>
+</html>

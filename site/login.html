@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102a43">
+  <title>Sign In | Safer Minds</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Arial, sans-serif; background: #f2f6f9; color: #18324b;
+    }
+    .auth-layout {
+      width: 100%; max-width: 1000px; min-height: 600px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: white; border-radius: 20px; overflow: hidden;
+      box-shadow: 0 15px 50px #102a4315;
+    }
+    .intro {
+      background: #102a43; color: white; padding: 55px 45px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .brand { font-size: 25px; font-weight: bold; }
+    .brand span { color: #45d6c5; }
+    .intro h1 { font-size: 38px; line-height: 1.2; margin: 55px 0 15px; }
+    .intro p { color: #c0d2df; line-height: 1.8; font-size: 15px; }
+    .intro-note {
+      margin-top: 40px; border-left: 3px solid #45d6c5;
+      padding-left: 15px; color: #d8e8ef; font-size: 13px; line-height: 1.7;
+    }
+    .auth-panel {
+      padding: 55px 45px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .auth-panel h2 { margin: 0 0 8px; font-size: 27px; }
+    .subtitle { color: #748696; font-size: 14px; margin-bottom: 28px; line-height: 1.6; }
+    .tabs {
+      display: flex; gap: 10px; margin-bottom: 25px;
+      background: #f1f5f7; padding: 5px; border-radius: 9px;
+    }
+    .tab {
+      flex: 1; border: 0; padding: 12px; border-radius: 7px;
+      cursor: pointer; background: transparent; color: #64798a; font-weight: bold;
+    }
+    .tab.active { background: white; color: #087e83; box-shadow: 0 2px 7px #18324b12; }
+    .field { margin-bottom: 17px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+    input {
+      width: 100%; padding: 13px; border: 1px solid #dce5eb;
+      border-radius: 8px; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: #087e83; }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 65px; }
+    .toggle-password {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      border: 0; background: transparent; color: #087e83;
+      cursor: pointer; font-size: 12px; font-weight: bold;
+    }
+    .submit {
+      width: 100%; border: 0; border-radius: 8px; padding: 14px;
+      background: #087e83; color: white; font-size: 15px;
+      font-weight: bold; cursor: pointer; margin-top: 7px;
+    }
+    .submit:hover { background: #06696d; }
+    .submit:disabled { opacity: .6; cursor: wait; }
+    .message {
+      display: none; padding: 12px; margin: 15px 0;
+      border-radius: 8px; font-size: 13px; line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .message.error { display: block; background: #fff0f0; color: #a32626; }
+    .message.success { display: block; background: #eaf8f3; color: #087e57; }
+    .auth-actions {
+      display: flex; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; margin: 6px 0 15px;
+    }
+    .text-button {
+      border: 0; background: transparent; color: #087e83;
+      cursor: pointer; padding: 4px 0; font-size: 13px; font-weight: bold;
+    }
+    .back-link { text-align: center; margin-top: 24px; font-size: 13px; color: #748696; }
+    .back-link a { color: #087e83; text-decoration: none; font-weight: bold; }
+    .hidden { display: none !important; }
+    @media(max-width: 750px) {
+      body { padding: 12px; align-items: flex-start; }
+      .auth-layout { grid-template-columns: 1fr; }
+      .intro { padding: 30px; }
+      .intro h1 { margin: 25px 0 10px; font-size: 29px; }
+      .intro-note { margin-top: 20px; }
+      .auth-panel { padding: 35px 25px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-layout">
+  <section class="intro">
+    <div class="brand">Safer <span>Minds</span></div>
+    <h1>Your wellbeing matters.</h1>
+    <p>
+      A supportive digital space designed to help students
+      care for their mental wellbeing, connect with support
+      and build healthier daily habits.
+    </p>
+    <div class="intro-note">You are not alone. Take one step at a time.</div>
+  </section>
+
+  <section class="auth-panel">
+    <h2 id="formTitle">Welcome back</h2>
+    <p class="subtitle" id="formSubtitle">
+      Sign in to continue to your Safer Minds account.
+    </p>
+
+    <div class="tabs">
+      <button class="tab active" id="loginTab" type="button">Sign in</button>
+      <button class="tab" id="registerTab" type="button">Register</button>
+    </div>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email" autocomplete="email"
+          placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <div class="password-wrap">
+          <input id="loginPassword" type="password"
+            autocomplete="current-password" placeholder="Enter your password" required>
+          <button class="toggle-password" type="button" data-target="loginPassword">Show</button>
+        </div>
+      </div>
+      <button class="submit" type="submit">Sign in</button>
+    </form>
+
+    <div class="auth-actions" id="authActions">
+      <button class="text-button" id="forgotPassword" type="button">Forgot password?</button>
+      <button class="text-button" id="resendVerification" type="button">Resend verification email</button>
+    </div>
+
+    <form id="registerForm" class="hidden">
+      <div class="field">
+        <label for="displayName">Full name</label>
+        <input id="displayName" type="text" maxlength="80"
+          autocomplete="name" placeholder="Your full name" required>
+      </div>
+      <div class="field">
+        <label for="registerEmail">Email address</label>
+        <input id="registerEmail" type="email" autocomplete="email"
+          placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="registerPassword">Create password</label>
+        <div class="password-wrap">
+          <input id="registerPassword" type="password"
+            autocomplete="new-password" minlength="6"
+            placeholder="At least 6 characters" required>
+          <button class="toggle-password" type="button" data-target="registerPassword">Show</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirm password</label>
+        <div class="password-wrap">
+          <input id="confirmPassword" type="password"
+            autocomplete="new-password" placeholder="Enter password again" required>
+          <button class="toggle-password" type="button" data-target="confirmPassword">Show</button>
+        </div>
+      </div>
+      <button class="submit" type="submit">Create student account</button>
+    </form>
+
+    <div class="back-link">
+      <a href="index.html">← Back to Safer Minds homepage</a>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { auth, db, functions } from "./firebase.js";
+
+  import {
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    updateProfile,
+    sendEmailVerification,
+    sendPasswordResetEmail,
+    reload,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+  import {
+    doc,
+    writeBatch,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  import { httpsCallable } from
+    "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
+
+  const $ = id => document.getElementById(id);
+  const loginForm = $("loginForm");
+  const registerForm = $("registerForm");
+  const loginTab = $("loginTab");
+  const registerTab = $("registerTab");
+  const message = $("message");
+
+  function showMessage(text, type = "error") {
+    message.textContent = text;
+    message.className = "message " + type;
+  }
+
+  function clearMessage() {
+    message.textContent = "";
+    message.className = "message";
+  }
+
+  function switchForm(mode) {
+    clearMessage();
+    const registering = mode === "register";
+    loginForm.classList.toggle("hidden", registering);
+    registerForm.classList.toggle("hidden", !registering);
+    loginTab.classList.toggle("active", !registering);
+    registerTab.classList.toggle("active", registering);
+    $("authActions").classList.toggle("hidden", registering);
+    $("formTitle").textContent = registering ? "Create your account" : "Welcome back";
+    $("formSubtitle").textContent = registering
+      ? "Join Safer Minds and take care of your wellbeing."
+      : "Sign in to continue to your Safer Minds account.";
+  }
+
+  loginTab.addEventListener("click", () => switchForm("login"));
+  registerTab.addEventListener("click", () => switchForm("register"));
+
+  document.querySelectorAll(".toggle-password").forEach(button => {
+    button.addEventListener("click", () => {
+      const field = $(button.dataset.target);
+      const showing = field.type === "text";
+      field.type = showing ? "password" : "text";
+      button.textContent = showing ? "Show" : "Hide";
+    });
+  });
+
+  function firebaseError(error) {
+    const messages = {
+      "auth/email-already-in-use": "An account already exists with this email. Please sign in instead.",
+      "auth/invalid-email": "Please enter a valid email address.",
+      "auth/weak-password": "Please choose a stronger password with at least 6 characters.",
+      "auth/invalid-credential": "The email or password is incorrect.",
+      "auth/user-not-found": "No account was found with those details.",
+      "auth/wrong-password": "The email or password is incorrect.",
+      "auth/too-many-requests": "Too many attempts. Please wait a while and try again.",
+      "auth/network-request-failed": "Network error. Check your internet connection.",
+      "auth/unauthorized-domain": "This website address is not authorized in Firebase Authentication. Add localhost and 127.0.0.1 under Firebase Authorized domains."
+    };
+    return messages[error.code] || error.message || "Something went wrong. Please try again.";
+  }
+
+  function generateInviteCode() {
+    const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const random = new Uint32Array(10);
+    crypto.getRandomValues(random);
+    return Array.from(random, value =>
+      characters[value % characters.length]
+    ).join("");
+  }
+
+  async function resolveRoleAndRedirect(user) {
+    await reload(user);
+
+    if (!user.emailVerified) {
+      showMessage(
+        "Your email is not verified yet. Open the verification link sent to your inbox, then sign in again.",
+        "error"
+      );
+      return;
+    }
+
+    let token = await user.getIdTokenResult(true);
+    let role = token.claims.role;
+
+    if (!role) {
+      if (user.email?.toLowerCase() === "komic102@gmail.com") {
+        showMessage("Setting up your administrator account...", "success");
+        const bootstrap = httpsCallable(functions, "bootstrapFirstAdmin");
+        await bootstrap();
+      } else {
+        const ensureStudent = httpsCallable(functions, "ensureStudentRole");
+        await ensureStudent();
+      }
+
+      token = await user.getIdTokenResult(true);
+      role = token.claims.role;
+    }
+
+    const destinations = {
+      student: "dashboard.html",
+      counsellor: "counsellor-dashboard.html",
+      admin: "admin-dashboard.html"
+    };
+
+    if (!destinations[role]) {
+      throw new Error("Your account does not have an approved Safer Minds role.");
+    }
+
+    showMessage("Sign in successful. Opening your dashboard...", "success");
+    window.location.replace(destinations[role]);
+  }
+
+  $("forgotPassword").addEventListener("click", async () => {
+    clearMessage();
+    const email = $("loginEmail").value.trim();
+
+    if (!email) {
+      showMessage("Enter your email address first.");
+      $("loginEmail").focus();
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showMessage(
+        "If an account exists for that email, a password reset link has been sent.",
+        "success"
+      );
+    } catch (error) {
+      showMessage(firebaseError(error));
+    }
+  });
+
+  $("resendVerification").addEventListener("click", async () => {
+    clearMessage();
+    const user = auth.currentUser;
+
+    if (!user) {
+      showMessage("Sign in first. If your email is unverified, you can then resend the verification link.");
+      return;
+    }
+
+    try {
+      await reload(user);
+      if (user.emailVerified) {
+        showMessage("Your email is already verified. You can continue signing in.", "success");
+        return;
+      }
+      await sendEmailVerification(user);
+      showMessage("A new verification email has been sent. Check your inbox and spam folder.", "success");
+    } catch (error) {
+      showMessage(firebaseError(error));
+    }
+  });
+
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    clearMessage();
+
+    const button = loginForm.querySelector(".submit");
+    button.disabled = true;
+    button.textContent = "Signing in...";
+
+    try {
+      const email = $("loginEmail").value.trim().toLowerCase();
+      const password = $("loginPassword").value;
+      const credential = await signInWithEmailAndPassword(auth, email, password);
+      await resolveRoleAndRedirect(credential.user);
+    } catch (error) {
+      showMessage(firebaseError(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = "Sign in";
+    }
+  });
+
+  registerForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    clearMessage();
+
+    const button = registerForm.querySelector(".submit");
+    button.disabled = true;
+    button.textContent = "Creating account...";
+
+    let createdUser = null;
+    let profileBatchCommitted = false;
+
+    try {
+      const displayName = $("displayName").value.trim();
+      const email = $("registerEmail").value.trim().toLowerCase();
+      const password = $("registerPassword").value;
+      const confirmation = $("confirmPassword").value;
+
+      if (displayName.length < 2 || displayName.length > 80) {
+        throw new Error("Your name must contain between 2 and 80 characters.");
+      }
+      if (password.length < 6) {
+        throw new Error("Your password must contain at least 6 characters.");
+      }
+      if (password !== confirmation) {
+        throw new Error("The passwords do not match.");
+      }
+
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      createdUser = credential.user;
+
+      await updateProfile(createdUser, { displayName });
+
+      const uid = createdUser.uid;
+      const inviteCode = generateInviteCode();
+      const batch = writeBatch(db);
+
+      batch.set(doc(db, "users", uid), {
+        uid,
+        displayName,
+        email,
+        inviteCode,
+        counsellorVerified: false,
+        createdAt: serverTimestamp()
+      });
+
+      batch.set(doc(db, "inviteDirectory", inviteCode), {
+        uid,
+        displayName,
+        counsellorVerified: false
+      });
+
+      batch.set(doc(db, "memberDirectory", uid), {
+        uid,
+        displayName,
+        displayNameLower: displayName.toLowerCase(),
+        counsellorVerified: false
+      });
+
+      await batch.commit();
+      profileBatchCommitted = true;
+
+      await sendEmailVerification(createdUser);
+      await signOut(auth);
+
+      switchForm("login");
+      $("loginEmail").value = email;
+      $("loginPassword").value = "";
+
+      showMessage(
+        "Your account was created successfully! Check your inbox for the verification link. After verifying, return here and sign in.",
+        "success"
+      );
+
+    } catch (error) {
+      if (createdUser && !profileBatchCommitted) {
+        try {
+          await createdUser.delete();
+        } catch (cleanupError) {
+          console.error("Account cleanup failed:", cleanupError);
+        }
+      }
+      showMessage(firebaseError(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = "Create student account";
+    }
+  });
+</script>
+</body>
+</html>
