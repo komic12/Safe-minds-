@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "533136746689",
+    "project_id": "safer-mindsnds",
+    "storage_bucket": "safer-mindsnds.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:533136746689:android:f78d3dbd86209411188c40",
+        "android_client_info": {
+          "package_name": "com.saferminds.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACOQOCTmDw-rD3u1umW5I5P08e8UHsmdY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
