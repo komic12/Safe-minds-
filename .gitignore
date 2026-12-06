@@ -11,3 +11,8 @@ local.properties
 *.keystore
 keystore.properties
 
+
+# Local Firebase configuration and emulator files
+app/google-services.json
+firebase-code.txt
+firestore-debug.log
