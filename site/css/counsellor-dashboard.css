@@ -1,0 +1,572 @@
+.counsellor-workspace {
+  min-height: 100vh;
+  background: var(--sm-background);
+  color: var(--sm-text);
+}
+
+.counsellor-workspace .layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  align-items: start;
+}
+
+.counsellor-workspace .sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: auto;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid var(--sm-border);
+  background: var(--sm-white);
+  padding: 22px 14px;
+  box-shadow: 8px 0 28px rgba(67, 33, 111, 0.035);
+}
+
+.counsellor-workspace .brand {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 8px 24px;
+  color: var(--sm-purple-dark);
+  font-size: 17px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.counsellor-workspace .brand-mark {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--sm-purple);
+  box-shadow: 0 7px 16px rgba(67, 33, 111, 0.14);
+  color: var(--sm-white);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.counsellor-workspace .nav-label {
+  margin: 18px 10px 8px;
+  color: var(--sm-muted);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.counsellor-workspace .nav-link {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #625e6b;
+  padding: 8px 12px;
+  text-align: left;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.counsellor-workspace .nav-link:hover {
+  background: #F7F4FA;
+  color: var(--sm-purple-dark);
+}
+
+.counsellor-workspace .nav-link.active {
+  background: var(--sm-purple-soft);
+  color: var(--sm-purple-dark);
+}
+
+.counsellor-workspace .nav-link:focus-visible,
+.counsellor-workspace .action:focus-visible,
+.counsellor-workspace .global-search button:focus-visible {
+  outline: 3px solid rgba(101, 55, 165, 0.28);
+  outline-offset: 2px;
+}
+
+.counsellor-workspace main {
+  min-width: 0;
+}
+
+.counsellor-workspace main > header {
+  min-height: 72px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--sm-border);
+  background: rgba(255, 255, 255, 0.94);
+  padding: 12px clamp(18px, 3vw, 36px);
+  backdrop-filter: blur(12px);
+}
+
+.counsellor-workspace main > header h2 {
+  margin: 0;
+  color: var(--sm-purple-dark);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.counsellor-workspace .dashboard-global-search {
+  flex: 0 1 400px;
+  max-width: 400px;
+}
+
+.counsellor-workspace .global-search-form {
+  border-color: var(--sm-border);
+}
+
+.counsellor-workspace .global-search-form:focus-within {
+  border-color: var(--sm-purple);
+  box-shadow: var(--sm-focus);
+}
+
+.counsellor-workspace .global-search-input {
+  min-height: 38px;
+  padding: 7px 0;
+}
+
+.counsellor-workspace .global-search-submit {
+  background: var(--sm-purple);
+  color: var(--sm-white);
+}
+
+.counsellor-workspace .global-search-submit:hover {
+  background: var(--sm-purple-dark);
+}
+
+.counsellor-workspace .global-search-filter[aria-pressed="true"],
+.counsellor-workspace .global-search-action {
+  border-color: var(--sm-border);
+  background: var(--sm-purple-soft);
+  color: var(--sm-purple-dark);
+}
+
+.counsellor-workspace .global-search-item a {
+  color: var(--sm-purple);
+}
+
+.counsellor-workspace .profile {
+  flex: 0 0 auto;
+  max-width: 220px;
+  overflow: hidden;
+  border: 1px solid #E8DFF2;
+  border-radius: 999px;
+  background: var(--sm-purple-soft);
+  color: var(--sm-purple-dark);
+  padding: 9px 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.counsellor-workspace .content {
+  width: min(1360px, 100%);
+  margin: 0 auto;
+  padding: 30px clamp(16px, 3vw, 36px) 48px;
+}
+
+.counsellor-workspace .welcome {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+  border: 1px solid #E8DFF2;
+  border-radius: var(--sm-radius-lg);
+  background:
+    radial-gradient(circle at 92% 10%, rgba(101, 55, 165, 0.11), transparent 25%),
+    linear-gradient(130deg, #FFFFFF 0%, #F8F4FC 100%);
+  padding: clamp(22px, 4vw, 34px);
+  box-shadow: var(--sm-shadow-sm);
+}
+
+.counsellor-workspace .welcome h1 {
+  margin: 0 0 8px;
+  color: var(--sm-purple-dark);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+
+.counsellor-workspace .welcome p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--sm-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.counsellor-workspace .cards {
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.counsellor-workspace .card {
+  min-width: 0;
+  border-color: var(--sm-border);
+  border-radius: var(--sm-radius-lg);
+  background: var(--sm-white);
+  padding: 21px;
+  box-shadow: var(--sm-shadow-sm);
+}
+
+.counsellor-workspace .card small {
+  color: var(--sm-muted);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.counsellor-workspace .card h2 {
+  margin: 12px 0 6px;
+  color: var(--sm-purple-dark);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.counsellor-workspace .card p,
+.counsellor-workspace .panel p {
+  margin: 0;
+  color: var(--sm-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.counsellor-workspace .content > section {
+  min-width: 0;
+  margin: 0 0 30px;
+  scroll-margin-top: 92px;
+}
+
+.counsellor-workspace .section-title {
+  margin: 0 0 13px;
+}
+
+.counsellor-workspace .section-title h2 {
+  margin: 0;
+  color: var(--sm-purple-dark);
+  font-size: clamp(19px, 2.2vw, 23px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.counsellor-workspace .panel {
+  min-width: 0;
+  border-color: var(--sm-border);
+  border-radius: var(--sm-radius-lg);
+  background: var(--sm-white);
+  padding: clamp(16px, 2.4vw, 24px);
+  box-shadow: var(--sm-shadow-sm);
+}
+
+.counsellor-workspace .invitation-row,
+.counsellor-workspace .room-row {
+  min-width: 0;
+  margin: 8px 0;
+  border-color: var(--sm-border);
+  border-radius: var(--sm-radius-md);
+  background: #FFFFFF;
+  padding: 14px;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.counsellor-workspace .room-row:hover {
+  border-color: #D7C8E8;
+  background: #FCFAFE;
+  box-shadow: var(--sm-shadow-sm);
+}
+
+.counsellor-workspace .subtext {
+  color: var(--sm-muted);
+  line-height: 1.5;
+}
+
+.counsellor-workspace .empty-state {
+  border-color: #D9CDE8;
+  border-radius: var(--sm-radius-md);
+  background: #FCFAFE;
+  color: var(--sm-muted);
+  padding: 22px;
+  line-height: 1.55;
+}
+
+.counsellor-workspace .chat-layout {
+  min-height: 560px;
+  grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+  border: 1px solid var(--sm-border);
+  border-radius: var(--sm-radius-lg);
+  background: var(--sm-white);
+  box-shadow: var(--sm-shadow-sm);
+}
+
+.counsellor-workspace .chat-rooms,
+.counsellor-workspace .chat-conversation {
+  min-width: 0;
+  border-color: var(--sm-border);
+  background: var(--sm-white);
+}
+
+.counsellor-workspace .chat-rooms {
+  border-radius: var(--sm-radius-lg) 0 0 var(--sm-radius-lg);
+  padding: 16px;
+}
+
+.counsellor-workspace .chat-conversation {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  border-radius: 0 var(--sm-radius-lg) var(--sm-radius-lg) 0;
+}
+
+.counsellor-workspace .chat-header {
+  border-color: var(--sm-border);
+  color: var(--sm-purple-dark);
+  padding: 16px;
+}
+
+.counsellor-workspace .message-list {
+  min-height: 200px;
+  max-height: 480px;
+  gap: 12px;
+  padding: 18px;
+}
+
+.counsellor-workspace .message-bubble {
+  max-width: min(78%, 620px);
+  overflow-wrap: anywhere;
+  border-radius: 14px;
+  background: #F4F0F8;
+  color: var(--sm-text);
+  padding: 11px 13px;
+  line-height: 1.5;
+}
+
+.counsellor-workspace .message-bubble.mine {
+  background: var(--sm-purple);
+  color: var(--sm-white);
+}
+
+.counsellor-workspace .message-meta {
+  color: var(--sm-muted);
+  line-height: 1.4;
+}
+
+.counsellor-workspace .message-bubble.mine .message-meta {
+  color: #E8DDF5;
+}
+
+.counsellor-workspace .composer {
+  border-color: var(--sm-border);
+  padding: 14px;
+}
+
+.counsellor-workspace .field-input {
+  min-width: 0;
+  border-color: #DCD4E7;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-white);
+  color: var(--sm-text);
+}
+
+.counsellor-workspace .field-input:focus {
+  border-color: var(--sm-purple);
+  box-shadow: var(--sm-focus);
+  outline: none;
+}
+
+.counsellor-workspace .action {
+  min-height: 42px;
+  border-radius: var(--sm-radius-sm);
+}
+
+.counsellor-workspace .action.light {
+  border: 1px solid var(--sm-border);
+  background: var(--sm-white);
+  color: var(--sm-purple-dark);
+}
+
+.counsellor-workspace .action.light:hover {
+  border-color: #D8CCE8;
+  background: var(--sm-purple-soft);
+}
+
+.counsellor-workspace #profileForm {
+  max-width: 560px;
+}
+
+.counsellor-workspace #profileForm label {
+  margin-bottom: 8px;
+  color: var(--sm-text);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.counsellor-workspace #displayName {
+  max-width: 100%;
+}
+
+.counsellor-workspace #profileForm .action {
+  margin-top: 6px;
+}
+
+.counsellor-workspace .notice {
+  border: 1px solid #E6DDF0;
+  border-radius: var(--sm-radius-md);
+  background: var(--sm-purple-soft);
+  color: var(--sm-purple-dark);
+  padding: 14px 16px;
+  line-height: 1.6;
+}
+
+.counsellor-workspace .content > .notice {
+  margin-top: 4px;
+}
+
+@media (max-width: 980px) {
+  .counsellor-workspace .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .counsellor-workspace .chat-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .counsellor-workspace .chat-rooms {
+    max-height: 250px;
+    overflow-y: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--sm-border);
+    border-radius: var(--sm-radius-lg) var(--sm-radius-lg) 0 0;
+  }
+
+  .counsellor-workspace .chat-conversation {
+    min-height: 470px;
+    border-radius: 0 0 var(--sm-radius-lg) var(--sm-radius-lg);
+  }
+}
+
+@media (max-width: 860px) {
+  .counsellor-workspace .layout {
+    display: block;
+  }
+
+  .counsellor-workspace .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--sm-border);
+    padding: 10px 14px;
+    scrollbar-width: thin;
+  }
+
+  .counsellor-workspace .brand {
+    flex: 0 0 auto;
+    margin: 0 12px 0 0;
+  }
+
+  .counsellor-workspace .nav-label {
+    flex: 0 0 auto;
+    margin: 0 6px;
+  }
+
+  .counsellor-workspace .nav-link {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+
+  .counsellor-workspace .invitation-row,
+  .counsellor-workspace .room-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .counsellor-workspace main > header {
+    position: relative;
+  }
+}
+
+@media (max-width: 600px) {
+  .counsellor-workspace main > header {
+    min-height: 0;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .counsellor-workspace main > header h2 {
+    flex: 1 1 100%;
+  }
+
+  .counsellor-workspace .dashboard-global-search {
+    order: 2;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .counsellor-workspace .profile {
+    order: 1;
+    max-width: 100%;
+  }
+
+  .counsellor-workspace .content {
+    padding: 18px 14px 32px;
+  }
+
+  .counsellor-workspace .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .counsellor-workspace .chat-layout {
+    min-height: 0;
+  }
+
+  .counsellor-workspace .chat-rooms {
+    max-height: 220px;
+  }
+
+  .counsellor-workspace .chat-conversation {
+    min-height: 420px;
+  }
+
+  .counsellor-workspace .message-bubble {
+    max-width: 90%;
+  }
+
+  .counsellor-workspace .composer {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .counsellor-workspace .conversation-search-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counsellor-workspace *,
+  .counsellor-workspace *::before,
+  .counsellor-workspace *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

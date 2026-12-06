@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Member Dashboard | Safe Minds</title>
+  <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/search.css">
+  <link rel="stylesheet" href="css/member-dashboard.css">
 </head>
-<body>
+<body class="member-dashboard">
   <div class="student-layout">
     <aside class="sidebar" aria-label="Member navigation">
       <a class="brand" href="dashboard.html"><span class="brand-mark">SM</span><span>Safe Minds</span></a>
@@ -89,24 +91,24 @@
           <section id="peerpal" class="view">
             <div class="peerpal-layout">
               <aside class="peerpal-intro">
-                <div class="peerpal-mark">AI</div><h1>PeerPal</h1>
-                <p>Your Safe Minds supportive AI conversation companion.</p>
+                <div class="peerpal-mark">AI</div><span class="peerpal-status">Coming Soon</span><h1>PeerPal</h1>
+                <p>PeerPal is an upcoming supportive conversation companion.</p>
                 <p class="ai-disclaimer">PeerPal is not a counsellor, therapist or emergency service.</p>
               </aside>
               <div class="peerpal-chat">
-                <div class="peerpal-header"><div><strong>PeerPal AI</strong><span>Supportive companion</span></div><button class="text-button" id="clearPeerPal" type="button">Clear chat</button></div>
+                <div class="peerpal-header"><div><strong>PeerPal AI</strong><span>Coming Soon · Not available yet</span></div><button class="text-button" id="clearPeerPal" type="button" disabled>Clear chat</button></div>
                 <div class="peerpal-messages" id="peerPalMessages" aria-live="polite">
-                  <div class="peerpal-message ai">Hello! I'm PeerPal, your Safe Minds AI companion. You can talk to me about everyday challenges, personal growth, relationships, learning and wellbeing. I'm here to listen and help you think through things.</div>
+                  <div class="peerpal-message ai">PeerPal is coming soon. Conversations are not available yet, and no messages are being sent.</div>
                   <div class="starter-grid">
-                    <button type="button" data-starter="I need someone to talk to.">I need someone to talk to.</button>
-                    <button type="button" data-starter="Help me manage stress.">Help me manage stress.</button>
-                    <button type="button" data-starter="I want to improve my confidence.">Improve my confidence.</button>
-                    <button type="button" data-starter="Help me set personal goals.">Set personal goals.</button>
+                    <button type="button" data-starter="I need someone to talk to." disabled>I need someone to talk to.</button>
+                    <button type="button" data-starter="Help me manage stress." disabled>Help me manage stress.</button>
+                    <button type="button" data-starter="I want to improve my confidence." disabled>Improve my confidence.</button>
+                    <button type="button" data-starter="Help me set personal goals." disabled>Set personal goals.</button>
                   </div>
                 </div>
                 <form class="peerpal-composer" id="peerPalForm">
-                  <input id="peerPalInput" maxlength="2000" placeholder="Message PeerPal..." autocomplete="off">
-                  <button id="peerPalSend" type="submit">Send</button>
+                  <input id="peerPalInput" maxlength="2000" placeholder="PeerPal is coming soon" autocomplete="off" disabled>
+                  <button id="peerPalSend" type="submit" disabled>Coming Soon</button>
                 </form>
               </div>
             </div>
@@ -151,7 +153,7 @@
 
         <aside class="right-sidebar">
           <section class="right-card"><h2>Connections</h2><p>Discover verified counsellors and members in the member directory.</p><button class="action light" type="button" data-open="counsellors">Discover members</button></section>
-          <section class="right-card"><h2>PeerPal</h2><p>For everyday reflection and supportive conversation.</p><button class="action" type="button" data-open="peerpal">Talk to PeerPal</button></section>
+          <section class="right-card"><h2>PeerPal <span class="peerpal-status">Coming Soon</span></h2><p>A supportive conversation companion is planned for a future release.</p><button class="action" type="button" data-open="peerpal">Learn about PeerPal</button></section>
           <section class="right-card"><h2>Wellbeing</h2><p>Take a calm minute with a guided breathing exercise.</p><button class="action light" type="button" data-open="wellbeing">Open wellbeing</button></section>
         </aside>
       </div>

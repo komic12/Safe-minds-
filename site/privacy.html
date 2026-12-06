@@ -3,50 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy Policy | Safer Minds</title>
-  <link rel="stylesheet" href="css/public.css">
+  <title>Privacy Policy | Safe Minds</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/public-shell.css">
 </head>
-<body>
-  <nav class="public-nav">
-    <a class="public-logo" href="index.html">Safer <span>Minds</span></a>
+<body class="public-site">
+  <nav class="public-nav" aria-label="Primary navigation">
+    <a class="public-logo" href="index.html">Safe <span>Minds</span></a>
+    <button class="public-menu-toggle" type="button" aria-expanded="false" aria-label="Open navigation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
     <div class="public-links">
-      <a href="index.html">Home</a>
-      <a href="contact.html">Contact</a>
-      <a class="nav-button" href="login.html">Sign in</a>
+      <a href="index.html">Home</a><a href="about.html">About</a><a href="programs.html">Programs</a>
+      <a href="community.html">Community</a><a href="safety.html">Safety</a>
+      <a href="contact.html">Contact</a><a href="terms.html">Terms</a>
+      <a class="nav-button" href="login.html">Login</a>
     </div>
   </nav>
-
   <main class="public-main">
     <header class="public-hero">
+      <p class="public-kicker">YOUR PRIVACY</p>
       <h1>Privacy Policy</h1>
-      <p>This page describes the privacy principles applied to Safer Minds. Final legal and retention details must be approved for the campus deployment.</p>
+      <p>This page describes the privacy principles applied to Safe Minds. Final legal and retention details must be approved for the campus deployment.</p>
     </header>
-    <section class="public-panel">
-      <h2>Account and profile data</h2>
-      <p>The website stores account credentials, profile details, chat data and in-app notifications in MongoDB through its Express API. Profile names and limited directory details are visible only to authenticated members as required by the application. The Android app continues to use its separate Firebase account and data service.</p>
-
-      <h2>Chat data</h2>
-      <p>Website conversations and messages are stored in MongoDB and are available only to their participants through the authenticated website API. Messages are not end-to-end encrypted. Do not send passwords, secrets or emergency information in chat.</p>
-
-      <h2>SafeSocial community content</h2>
-      <p>Text posts, comments, replies and reactions are visible to signed-in members with verified email addresses. Community reports are private to administrators; the reported author is not shown who submitted a report. Moderation decisions are recorded to support review. Do not post sensitive health, contact or account information. Image uploads are not currently supported.</p>
-
-      <h2>AI assistance</h2>
-      <p>If AI-assisted features are used, submitted text may be processed by the configured AI provider. Users should avoid entering identifying or highly sensitive information.</p>
-
-      <h2>Security and access</h2>
-      <p>Protected pages require email verification and server-checked role permissions. Passwords are stored as bcrypt hashes and sessions use secure, HTTP-only cookies in production. Users must not share passwords or attempt to bypass access controls.</p>
-
-      <h2>Choices and deletion</h2>
-      <p>An account-deletion workflow is not yet enabled. Contact the site operator about account and data requests. Website and Android accounts are separate and do not share chats.</p>
-
-      <h2>Emergency use</h2>
-      <p>The platform is not an emergency-monitoring service. For immediate danger, contact local emergency services or a trusted qualified professional.</p>
-    </section>
+    <article class="public-panel public-policy">
+      <section class="public-policy-section">
+        <h2>Account and profile data</h2>
+        <p>The website stores account credentials, profile details, chat data and in-app notifications in MongoDB through its Express API. Profile names and limited directory details are visible only to authenticated members as required by the application. The Android app continues to use its separate Firebase account and data service.</p>
+      </section>
+      <section class="public-policy-section">
+        <h2>Chat data</h2>
+        <p>Website conversations and messages are stored in MongoDB and are available only to their participants through the authenticated website API. Messages are not end-to-end encrypted. Do not send passwords, secrets or emergency information in chat.</p>
+      </section>
+      <section class="public-policy-section">
+        <h2>SafeSocial community content</h2>
+        <p>Text posts, comments, replies and reactions are visible to signed-in members with verified email addresses. Community reports are private to administrators; the reported author is not shown who submitted a report. Moderation decisions are recorded to support review. Do not post sensitive health, contact or account information. Image uploads are not currently supported.</p>
+      </section>
+      <section class="public-policy-section">
+        <h2>AI assistance</h2>
+        <p>If AI-assisted features are used, submitted text may be processed by the configured AI provider. Users should avoid entering identifying or highly sensitive information.</p>
+      </section>
+      <section class="public-policy-section">
+        <h2>Security and access</h2>
+        <p>Protected pages require email verification and server-checked role permissions. Passwords are stored as bcrypt hashes and sessions use secure, HTTP-only cookies in production. Users must not share passwords or attempt to bypass access controls.</p>
+      </section>
+      <section class="public-policy-section">
+        <h2>Choices and deletion</h2>
+        <p>An account-deletion workflow is not yet enabled. Contact the site operator about account and data requests. Website and Android accounts are separate and do not share chats.</p>
+      </section>
+      <section class="public-policy-section">
+        <h2>Emergency use</h2>
+        <p>The platform is not an emergency-monitoring service. For immediate danger, contact local emergency services or a trusted qualified professional.</p>
+      </section>
+    </article>
   </main>
-
   <footer class="public-footer">
-    <a href="terms.html">Terms</a>
+    <div class="public-footer-inner">
+      <div class="public-footer-brand">Safe Minds<span>Connect. Support. Belong. Grow.</span></div>
+      <div><h2>Explore</h2><a href="index.html">Home</a><a href="about.html">About</a><a href="programs.html">Programs</a><a href="community.html">Community</a></div>
+      <div><h2>Support</h2><a href="safety.html">Safety</a><a href="contact.html">Contact</a></div>
+      <div><h2>Legal</h2><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="login.html">Login</a></div>
+    </div>
+    <div class="public-copyright">© <span data-current-year></span> Safe Minds. All rights reserved.</div>
   </footer>
+  <script src="js/public-shell.js"></script>
 </body>
 </html>

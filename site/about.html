@@ -3,25 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About | Safer Minds</title>
-  <link rel="stylesheet" href="css/public.css">
+  <meta name="description" content="Learn about Safe Minds, a campus wellbeing platform for community, resources and supportive connections.">
+  <title>About | Safe Minds</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/public-shell.css">
 </head>
-<body>
-  <nav class="public-nav">
-    <a class="public-logo" href="index.html">Safer <span>Minds</span></a>
+<body class="public-site">
+  <nav class="public-nav" aria-label="Primary navigation">
+    <a class="public-logo" href="index.html">Safe <span>Minds</span></a>
+    <button class="public-menu-toggle" type="button" aria-expanded="false" aria-label="Open navigation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
     <div class="public-links">
-      <a href="index.html">Home</a>
-      <a href="contact.html">Contact</a>
-      <a class="nav-button" href="login.html">Sign in</a>
+      <a href="index.html">Home</a><a href="about.html" aria-current="page">About</a>
+      <a href="programs.html">Programs</a><a href="community.html">Community</a>
+      <a href="safety.html">Safety</a><a href="contact.html">Contact</a>
+      <a class="nav-button" href="login.html">Login</a>
+      <a class="nav-button primary" href="login.html">Get Started</a>
     </div>
   </nav>
-
   <main class="public-main">
     <header class="public-hero">
-      <h1>About Safer Minds</h1>
-      <p>Safer Minds is a campus wellbeing platform designed to help students reflect, build healthier habits and connect with appropriate support.</p>
+      <p class="public-kicker">ABOUT SAFE MINDS</p>
+      <h1>A campus community built around wellbeing.</h1>
+      <p>Safe Minds is a campus wellbeing platform designed to help students reflect, build healthier habits and connect with appropriate support.</p>
     </header>
-
     <section class="public-grid">
       <article class="public-panel">
         <h2>For students</h2>
@@ -32,16 +38,20 @@
         <p>Verified counsellors receive a focused workspace for student interactions, availability and support resources.</p>
       </article>
     </section>
-
     <section class="public-panel" style="margin-top:20px">
       <h2>Important limitation</h2>
-      <p>Safer Minds provides supportive digital tools. It is not an emergency service and does not replace a doctor or licensed mental-health professional. If there is immediate danger, contact local emergency services.</p>
+      <p>Safe Minds provides supportive digital tools. It is not an emergency service and does not replace a doctor or licensed mental-health professional. If there is immediate danger, contact local emergency services.</p>
     </section>
   </main>
-
   <footer class="public-footer">
-    <a href="privacy.html">Privacy</a>
-    <a href="terms.html">Terms</a>
+    <div class="public-footer-inner">
+      <div class="public-footer-brand">Safe Minds<span>Connect. Support. Belong. Grow.</span></div>
+      <div><h2>Explore</h2><a href="index.html">Home</a><a href="about.html">About</a><a href="programs.html">Programs</a><a href="community.html">Community</a></div>
+      <div><h2>Support</h2><a href="safety.html">Safety</a><a href="contact.html">Contact</a></div>
+      <div><h2>Legal</h2><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="login.html">Login</a></div>
+    </div>
+    <div class="public-copyright">© <span data-current-year></span> Safe Minds. All rights reserved.</div>
   </footer>
+  <script src="js/public-shell.js"></script>
 </body>
 </html>

@@ -4,19 +4,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Safer Minds | Admin Dashboard</title>
+  <title>Safe Minds | Admin Dashboard</title>
+  <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/search.css">
-  <style>
-    .admin-table-wrap { overflow-x:auto }
-    .role-select { border:1px solid #dce5eb;border-radius:8px;padding:8px; }
-    .empty-state { border:1px dashed #d8e4e9;border-radius:10px;color:#728697;padding:22px;text-align:center }
-  </style>
+  <link rel="stylesheet" href="css/admin-dashboard.css">
 </head>
-<body>
+<body class="admin-dashboard">
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand">Safer <span>Minds</span></div>
+    <div class="brand"><span class="brand-mark">SM</span><span>Safe Minds</span></div>
     <div class="nav-label">Administration</div>
     <a class="nav-link active" href="#overview">Overview</a>
     <a class="nav-link" href="#users">User management</a>
@@ -26,8 +23,7 @@
     <a class="nav-link" href="#reports">Reports</a>
     <div class="nav-label">System</div>
     <a class="nav-link" href="#settings">Platform settings</a>
-    <button class="nav-link" id="logoutButton" type="button"
-      style="width:100%; border:0; background:transparent; cursor:pointer;">Sign out</button>
+    <button class="nav-link" id="logoutButton" type="button">Sign out</button>
     <a class="nav-link" href="index.html">Homepage</a>
   </aside>
 
@@ -40,8 +36,8 @@
 
     <div class="content">
       <section id="overview" class="welcome">
-        <h1>Platform overview 🛡️</h1>
-        <p>Manage the Safer Minds platform, its users and community safety.</p>
+        <h1>Platform overview</h1>
+        <p>Manage the Safe Minds platform, its users and community safety.</p>
       </section>
 
       <div class="cards">
@@ -111,14 +107,14 @@
       <section id="reports">
         <div class="section-title"><h2>Platform reports</h2></div>
         <div class="panel">
-          <p>Platform activity and administrative reports will appear here.</p>
+          <p>Platform activity reports are not implemented in the current website.</p>
         </div>
       </section>
 
       <section id="settings">
         <div class="section-title"><h2>Platform settings</h2></div>
         <div class="panel">
-          <p>Configure platform-wide settings and administration controls.</p>
+          <p>Platform-wide settings controls are not implemented in the current website.</p>
         </div>
       </section>
 

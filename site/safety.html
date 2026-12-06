@@ -3,39 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn about respectful interaction, privacy and the limits of support on Safe Minds.">
   <title>Safety | Safe Minds</title>
-  <link rel="stylesheet" href="css/public.css">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/public-shell.css">
 </head>
-<body>
-  <nav class="public-nav">
+<body class="public-site">
+  <nav class="public-nav" aria-label="Primary navigation">
     <a class="public-logo" href="index.html">Safe <span>Minds</span></a>
+    <button class="public-menu-toggle" type="button" aria-expanded="false" aria-label="Open navigation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
     <div class="public-links">
-      <a href="index.html">Home</a>
-      <a href="about.html">About</a>
-      <a href="community.html">Community</a>
-      <a class="nav-button" href="login.html">Login</a>
+      <a href="index.html">Home</a><a href="about.html">About</a><a href="programs.html">Programs</a>
+      <a href="community.html">Community</a><a href="safety.html" aria-current="page">Safety</a>
+      <a href="contact.html">Contact</a><a class="nav-button" href="login.html">Login</a>
+      <a class="nav-button primary" href="login.html">Get Started</a>
     </div>
   </nav>
   <main class="public-main">
     <header class="public-hero">
-      <h1>Your wellbeing deserves a safe space</h1>
+      <p class="public-kicker">SAFETY & SUPPORT</p>
+      <h1>Your wellbeing deserves a safe space.</h1>
       <p>Safe Minds encourages respectful interactions, responsible communication and access to appropriate human support.</p>
     </header>
-    <section class="public-panel">
-      <h2>Community conduct</h2>
-      <p>Interact respectfully. Do not harass, threaten or impersonate others, and do not share passwords or private information. Use reporting tools for concerning community posts or comments.</p>
-      <h2>Private conversations</h2>
-      <p>Private member chat is available through existing invitation and permission rules. Do not assume a chat profile proves professional qualifications.</p>
-      <h2>Privacy</h2>
-      <p>Protect account credentials and avoid posting highly sensitive health or emergency information. Do not share private conversations without consent.</p>
-      <h2>Support limitations</h2>
-      <p>Safe Minds provides digital wellbeing and communication tools. It is not an emergency service, does not provide clinical diagnosis and does not replace professional mental-health care. If you are in immediate danger, contact local emergency services or a trusted qualified person.</p>
+    <section class="public-grid">
+      <article class="public-panel">
+        <h2>Community conduct</h2>
+        <p>Interact respectfully. Do not harass, threaten or impersonate others, and do not share passwords or private information. Use reporting tools for concerning community posts or comments.</p>
+      </article>
+      <article class="public-panel">
+        <h2>Private conversations</h2>
+        <p>Private member chat is available through existing invitation and permission rules. Do not assume a chat profile proves professional qualifications.</p>
+      </article>
+      <article class="public-panel">
+        <h2>Privacy</h2>
+        <p>Protect account credentials and avoid posting highly sensitive health or emergency information. Do not share private conversations without consent.</p>
+        <a class="secondary-link" href="privacy.html">Privacy policy</a>
+      </article>
+      <article class="public-panel">
+        <h2>Support limitations</h2>
+        <p>Safe Minds provides digital wellbeing and communication tools. It is not an emergency service, does not provide clinical diagnosis and does not replace professional mental-health care. If you are in immediate danger, contact local emergency services or a trusted qualified person.</p>
+      </article>
     </section>
   </main>
   <footer class="public-footer">
-    <a href="contact.html">Contact</a>
-    <a href="privacy.html">Privacy</a>
-    <a href="terms.html">Terms</a>
+    <div class="public-footer-inner">
+      <div class="public-footer-brand">Safe Minds<span>Connect. Support. Belong. Grow.</span></div>
+      <div><h2>Explore</h2><a href="index.html">Home</a><a href="about.html">About</a><a href="programs.html">Programs</a><a href="community.html">Community</a></div>
+      <div><h2>Support</h2><a href="safety.html">Safety</a><a href="contact.html">Contact</a></div>
+      <div><h2>Legal</h2><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="login.html">Login</a></div>
+    </div>
+    <div class="public-copyright">© <span data-current-year></span> Safe Minds. All rights reserved.</div>
   </footer>
+  <script src="js/public-shell.js"></script>
 </body>
 </html>

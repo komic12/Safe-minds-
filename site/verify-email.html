@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Verify Email | Safer Minds</title>
-  <link rel="stylesheet" href="css/public.css">
+  <meta name="theme-color" content="#6537A5">
+  <title>Verify Email | Safe Minds</title>
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/auth.css">
 </head>
-<body>
-  <nav class="public-nav">
-    <a class="public-logo" href="index.html">Safer <span>Minds</span></a>
-    <div class="public-links">
-      <a href="login.html">Sign in</a>
-    </div>
-  </nav>
-
-  <main class="public-main">
+<body class="auth-page">
+  <main class="auth-shell">
+    <aside class="auth-intro">
+      <a class="auth-brand" href="index.html">Safe Minds</a>
+      <h1>A verified email helps protect your account.</h1>
+      <p>Complete email verification to access protected member features.</p>
+      <div class="auth-intro-note">If your verification link has expired, you can request another one from this page.</div>
+    </aside>
     <section class="auth-card">
       <h1>Verify your email</h1>
       <p id="statusText">Checking your verification status...</p>
-      <div id="message" class="message" role="alert"></div>
+      <div id="message" class="message" role="alert" aria-live="polite"></div>
       <div class="field">
         <label for="verificationEmail">Email address</label>
         <input id="verificationEmail" type="email" autocomplete="email" required>
@@ -27,12 +28,6 @@
       <a class="secondary-link" href="login.html">Back to sign in</a>
     </section>
   </main>
-
-  <footer class="public-footer">
-    <a href="privacy.html">Privacy</a>
-    <a href="terms.html">Terms</a>
-  </footer>
-
   <script type="module" src="js/verify-email.js"></script>
 </body>
 </html>

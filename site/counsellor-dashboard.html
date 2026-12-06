@@ -4,40 +4,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Safer Minds | Counsellor Dashboard</title>
+  <title>Safe Minds | Counsellor Dashboard</title>
+  <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/search.css">
-  <style>
-    .chat-layout {
-      display:grid;
-      grid-template-columns:280px minmax(0,1fr);
-      min-height:520px;
-    }
-    .chat-rooms,.chat-conversation { border:1px solid #e5edf1; background:#fff; }
-    .chat-rooms { border-radius:12px 0 0 12px; padding:12px; }
-    .chat-conversation { border-left:0; border-radius:0 12px 12px 0; display:grid; grid-template-rows:auto 1fr auto; }
-    .chat-header { border-bottom:1px solid #e5edf1; padding:15px; }
-    .message-list { display:grid; align-content:start; gap:10px; overflow-y:auto; max-height:400px; padding:16px; }
-    .message-bubble { max-width:75%; border-radius:12px; background:#edf3f7; padding:10px 12px; }
-    .message-bubble.mine { justify-self:end; background:#087e83; color:#fff; }
-    .message-meta { display:block; margin-top:5px; color:#718494; font-size:11px; }
-    .composer { display:grid; grid-template-columns:1fr auto; gap:8px; border-top:1px solid #e5edf1; padding:12px; }
-    .field-input { width:100%; border:1px solid #dce5eb; border-radius:8px; padding:12px; }
-    .room-row,.invitation-row { display:flex; justify-content:space-between; gap:10px; align-items:center; border:1px solid #e5edf1; border-radius:10px; padding:12px; margin:8px 0; background:#fff; }
-    .subtext { color:#728697; font-size:13px; }
-    .empty-state { border:1px dashed #d8e4e9; border-radius:10px; color:#728697; padding:22px; text-align:center; }
-    @media(max-width:800px){
-      .chat-layout{grid-template-columns:1fr}
-      .chat-rooms{border-radius:12px 12px 0 0}
-      .chat-conversation{border-left:1px solid #e5edf1;border-top:0;border-radius:0 0 12px 12px}
-      .room-row,.invitation-row{align-items:flex-start;flex-direction:column}
-    }
-  </style>
+  <link rel="stylesheet" href="css/counsellor-dashboard.css">
 </head>
-<body>
+<body class="counsellor-workspace">
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand">Safer <span>Minds</span></div>
+    <div class="brand"><span class="brand-mark">SM</span><span>Safe Minds</span></div>
     <div class="nav-label">Counsellor workspace</div>
     <a class="nav-link" href="community.html">SafeSocial</a>
     <a class="nav-link active" href="#overview">Overview</a>
@@ -47,8 +23,7 @@
     <a class="nav-link" href="#resources">Resources</a>
     <div class="nav-label">Account</div>
     <a class="nav-link" href="#profile">My profile</a>
-    <button class="nav-link" id="logoutButton" type="button"
-      style="width:100%; border:0; background:transparent; cursor:pointer;">Sign out</button>
+    <button class="nav-link" id="logoutButton" type="button">Sign out</button>
     <a class="nav-link" href="index.html">Homepage</a>
   </aside>
 
@@ -61,7 +36,7 @@
 
     <div class="content">
       <section id="overview" class="welcome">
-        <h1>Welcome to your workspace 💚</h1>
+        <h1>Welcome to your workspace</h1>
         <p>Manage student support, conversations and your counselling activities.</p>
       </section>
 
@@ -142,8 +117,8 @@
         <div class="panel">
           <p>Verification status: <strong id="verificationStatus">Checking...</strong></p>
           <form id="profileForm">
-            <label for="displayName" style="display:block;font-size:13px;font-weight:bold;margin-bottom:8px">Display name</label>
-            <input class="field-input" id="displayName" maxlength="80" style="max-width:520px" required>
+            <label for="displayName">Display name</label>
+            <input class="field-input" id="displayName" maxlength="80" required>
             <br><br>
             <button class="action" type="submit">Save profile name</button>
           </form>

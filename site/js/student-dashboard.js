@@ -36,60 +36,21 @@ const peerPalMessages = document.getElementById("peerPalMessages");
 const peerPalForm = document.getElementById("peerPalForm");
 const peerPalInput = document.getElementById("peerPalInput");
 const peerPalSend = document.getElementById("peerPalSend");
+const clearPeerPal = document.getElementById("clearPeerPal");
 
-function appendPeerPalMessage(text, kind) {
-  peerPalMessages.querySelector(".starter-grid")?.remove();
-  const bubble = document.createElement("div");
-  bubble.className = `peerpal-message ${kind}`;
-  bubble.textContent = text;
-  peerPalMessages.appendChild(bubble);
-  peerPalMessages.scrollTop = peerPalMessages.scrollHeight;
-  return bubble;
-}
-
+peerPalForm.addEventListener("submit", event => event.preventDefault());
+peerPalInput.disabled = true;
+peerPalSend.disabled = true;
+clearPeerPal.disabled = true;
 document.querySelectorAll("[data-starter]").forEach(button => {
-  button.addEventListener("click", () => {
-    peerPalInput.value = button.dataset.starter;
-    peerPalInput.focus();
-  });
+  button.disabled = true;
 });
 
-peerPalForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  const message = peerPalInput.value.trim();
-  if (!message) return;
-
-  appendPeerPalMessage(message, "user");
-  peerPalInput.value = "";
-  peerPalSend.disabled = true;
-  peerPalInput.disabled = true;
-  const loading = appendPeerPalMessage("PeerPal is thinking...", "ai loading");
-
-  try {
-    const result = await apiRequest("/peerpal/message", {
-      method: "POST",
-      body: { message }
-    });
-    loading.remove();
-    appendPeerPalMessage(result.reply, "ai");
-  } catch (error) {
-    loading.remove();
-    appendPeerPalMessage(getSafeErrorMessage(error), "ai");
-  } finally {
-    peerPalSend.disabled = false;
-    peerPalInput.disabled = false;
-    peerPalInput.focus();
-  }
-});
-
-document.getElementById("clearPeerPal").addEventListener("click", () => {
-  peerPalMessages.replaceChildren();
-  const intro = document.createElement("div");
-  intro.className = "peerpal-message ai";
-  intro.textContent =
-    "Hello! I'm PeerPal, your Safe Minds AI companion. You can talk to me about everyday challenges, personal growth, relationships, learning and wellbeing.";
-  peerPalMessages.appendChild(intro);
-});
+const peerPalStatus = document.createElement("div");
+peerPalStatus.className = "peerpal-message ai";
+peerPalStatus.textContent =
+  "PeerPal is coming soon. Conversations are not available yet, and no messages are being sent.";
+peerPalMessages.replaceChildren(peerPalStatus);
 
 let dashboardFeedCursor = null;
 let dashboardFeedHasMore = false;
