@@ -19,6 +19,10 @@
       <h1>Verify your email</h1>
       <p id="statusText">Checking your verification status...</p>
       <div id="message" class="message" role="alert"></div>
+      <div class="field">
+        <label for="verificationEmail">Email address</label>
+        <input id="verificationEmail" type="email" autocomplete="email" required>
+      </div>
       <button class="primary-button" id="resendButton" type="button">Resend verification email</button>
       <a class="secondary-link" href="login.html">Back to sign in</a>
     </section>
@@ -29,49 +33,6 @@
     <a href="terms.html">Terms</a>
   </footer>
 
-  <script type="module">
-    import { auth } from "./firebase.js";
-    import { onAuthStateChanged, reload, sendEmailVerification } from
-      "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-    const statusText = document.getElementById("statusText");
-    const message = document.getElementById("message");
-    const resendButton = document.getElementById("resendButton");
-
-    onAuthStateChanged(auth, async user => {
-      if (!user) {
-        statusText.textContent = "Sign in to resend or check your verification email.";
-        return;
-      }
-
-      await reload(user);
-      if (user.emailVerified) {
-        statusText.textContent = "Your email is verified. You can now continue.";
-        message.textContent = "Verification complete.";
-        message.className = "message success";
-        resendButton.textContent = "Continue to sign in";
-      }
-    });
-
-    resendButton.addEventListener("click", async () => {
-      try {
-        if (!auth.currentUser) {
-          window.location.href = "login.html";
-          return;
-        }
-        await reload(auth.currentUser);
-        if (auth.currentUser.emailVerified) {
-          window.location.href = "login.html";
-          return;
-        }
-        await sendEmailVerification(auth.currentUser);
-        message.textContent = "A new verification email has been sent.";
-        message.className = "message success";
-      } catch (error) {
-        message.textContent = error.message;
-        message.className = "message error";
-      }
-    });
-  </script>
+  <script type="module" src="js/verify-email.js"></script>
 </body>
 </html>

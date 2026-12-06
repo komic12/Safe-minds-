@@ -23,19 +23,19 @@
     </header>
     <section class="public-panel">
       <h2>Account and profile data</h2>
-      <p>Safer Minds uses Firebase Authentication and Firestore for account profiles, directory entries and approved private chat rooms. Profile names and directory records may be visible to signed-in members as required by the application.</p>
+      <p>The website stores account credentials, profile details, chat data and in-app notifications in MongoDB through its Express API. Profile names and limited directory details are visible only to authenticated members as required by the application. The Android app continues to use its separate Firebase account and data service.</p>
 
       <h2>Chat data</h2>
-      <p>Chat rooms and messages are stored in Firestore and are intended only for room participants. Messages are not end-to-end encrypted. Do not send secrets or emergency information in chat.</p>
+      <p>Website conversations and messages are stored in MongoDB and are available only to their participants through the authenticated website API. Messages are not end-to-end encrypted. Do not send passwords, secrets or emergency information in chat.</p>
 
       <h2>AI assistance</h2>
       <p>If AI-assisted features are used, submitted text may be processed by the configured AI provider. Users should avoid entering identifying or highly sensitive information.</p>
 
       <h2>Security and access</h2>
-      <p>Protected pages require Firebase authentication, email verification and appropriate role claims. Users must not share passwords or attempt to bypass access controls.</p>
+      <p>Protected pages require email verification and server-checked role permissions. Passwords are stored as bcrypt hashes and sessions use secure, HTTP-only cookies in production. Users must not share passwords or attempt to bypass access controls.</p>
 
       <h2>Choices and deletion</h2>
-      <p>An account-deletion workflow is not yet enabled. Until it is implemented and verified, users should not assume that deleting a device app removes their Firebase account or stored records.</p>
+      <p>An account-deletion workflow is not yet enabled. Contact the site operator about account and data requests. Website and Android accounts are separate and do not share chats.</p>
 
       <h2>Emergency use</h2>
       <p>The platform is not an emergency-monitoring service. For immediate danger, contact local emergency services or a trusted qualified professional.</p>

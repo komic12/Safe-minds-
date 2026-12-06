@@ -6,7 +6,9 @@ local.properties
 **/local.properties
 .env
 .env.*
+!.env.example
 **/node_modules/
+site/js/socket-client.bundle.js
 *.jks
 *.keystore
 keystore.properties

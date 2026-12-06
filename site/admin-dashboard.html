@@ -63,7 +63,7 @@
       <section id="users">
         <div class="section-title"><h2>User management</h2></div>
         <div class="panel">
-          <p>Role changes are sent to a server-side callable function. Browser-selected roles are never trusted.</p>
+          <p>Role changes are validated and authorized by the server. Browser-selected roles are never trusted.</p>
           <div class="admin-table-wrap" id="adminUserList">
             <div class="empty-state">Loading platform members...</div>
           </div>
@@ -73,7 +73,7 @@
       <section id="counsellors">
         <div class="section-title"><h2>Counsellor verification</h2></div>
         <div class="panel">
-          <p>Review counsellor identity and professional credentials before granting access.</p>
+          <p>Review counsellor identity and professional credentials before granting access. The current schema tracks verification status only.</p>
           <div class="admin-table-wrap" id="adminCounsellorList">
             <div class="empty-state">Loading counsellor status...</div>
           </div>
@@ -91,7 +91,7 @@
       <section id="resources">
         <div class="section-title"><h2>Resources management</h2></div>
         <div class="panel">
-          <p>Resource records require an approved Firestore schema before management controls can safely modify live data.</p>
+          <p>Resource management is not implemented in the current website data model.</p>
         </div>
       </section>
 
@@ -110,155 +110,11 @@
       </section>
 
       <div class="notice">
-        User role assignments are sent to a server-side callable function and require administrator claims. Moderation, reporting, and platform settings are not connected to Firebase yet.
+        User role assignments are enforced by the server and require an authenticated administrator. Moderation, reporting, and platform settings are not implemented yet.
       </div>
     </div>
   </main>
 </div>
-<script type="module">
-  import { auth, db, functions } from "./firebase.js";
-  import { signOut } from
-    "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-  import { requireAuthRole } from "./js/auth-guard.js";
-  import { collection, getDocs } from
-    "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-  import { httpsCallable } from
-    "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
-
-  let members = [];
-
-  function createTable(container, rows) {
-    container.replaceChildren();
-    const table = document.createElement("table");
-    table.style.width = "100%";
-    table.style.borderCollapse = "collapse";
-
-    const head = document.createElement("thead");
-    const headRow = document.createElement("tr");
-    ["Member", "Counsellor status", "Choose role", "Action"].forEach(label => {
-      const th = document.createElement("th");
-      th.textContent = label;
-      headRow.appendChild(th);
-    });
-    head.appendChild(headRow);
-
-    const body = document.createElement("tbody");
-    rows.forEach(member => {
-      const row = document.createElement("tr");
-
-      const nameCell = document.createElement("td");
-      nameCell.textContent = member.displayName || "Unnamed member";
-
-      const statusCell = document.createElement("td");
-      statusCell.textContent = member.counsellorVerified ? "Verified" : "Not verified";
-
-      const roleCell = document.createElement("td");
-      const select = document.createElement("select");
-      select.className = "role-select";
-      select.required = true;
-      const prompt = document.createElement("option");
-      prompt.value = "";
-      prompt.textContent = "Select a role";
-      prompt.disabled = true;
-      prompt.selected = true;
-      select.appendChild(prompt);
-      ["student", "counsellor", "admin"].forEach(role => {
-        const option = document.createElement("option");
-        option.value = role;
-        option.textContent = role;
-        select.appendChild(option);
-      });
-      roleCell.appendChild(select);
-
-      const actionCell = document.createElement("td");
-      const button = document.createElement("button");
-      button.className = "action";
-      button.type = "button";
-      button.textContent = "Apply";
-      button.disabled = true;
-      select.addEventListener("change", () => {
-        button.disabled = !select.value;
-      });
-      button.addEventListener("click", async () => {
-        if (!select.value) return;
-        if (!window.confirm(`Set ${member.displayName || "this member"} to ${select.value}?`)) {
-          return;
-        }
-        button.disabled = true;
-        button.textContent = "Applying...";
-        try {
-          const setUserRole = httpsCallable(functions, "setUserRole");
-          await setUserRole({
-            targetUid: member.uid,
-            role: select.value
-          });
-          await loadMembers();
-        } catch (error) {
-          alert(error.message);
-          button.disabled = false;
-          button.textContent = "Apply";
-        }
-      });
-      actionCell.appendChild(button);
-
-      row.append(nameCell, statusCell, roleCell, actionCell);
-      body.appendChild(row);
-    });
-
-    table.append(head, body);
-    container.appendChild(table);
-  }
-
-  async function loadMembers() {
-    try {
-      const snapshot = await getDocs(collection(db, "memberDirectory"));
-      members = snapshot.docs.map(memberDoc => ({
-        uid: memberDoc.id,
-        ...memberDoc.data()
-      }));
-
-      document.getElementById("registeredCount").textContent = String(members.length);
-      const verifiedCount = members.filter(member => member.counsellorVerified === true).length;
-      document.getElementById("verifiedCounsellorCount").textContent = String(verifiedCount);
-
-      createTable(document.getElementById("adminUserList"), members);
-      createTable(
-        document.getElementById("adminCounsellorList"),
-        members.filter(member => member.counsellorVerified === true)
-      );
-
-      if (verifiedCount === 0) {
-        const container = document.getElementById("adminCounsellorList");
-        container.replaceChildren();
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = "No verified counsellors loaded.";
-        container.appendChild(empty);
-      }
-    } catch (error) {
-      ["adminUserList", "adminCounsellorList"].forEach(id => {
-        const container = document.getElementById(id);
-        container.replaceChildren();
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = error.message;
-        container.appendChild(empty);
-      });
-    }
-  }
-
-  requireAuthRole("admin")
-    .then(async ({ user }) => {
-      const profile = document.querySelector(".profile");
-      if (profile) profile.textContent = user.displayName || user.email || "Administrator";
-      await loadMembers();
-    })
-    .catch(error => console.warn(error.message));
-
-  document.getElementById("logoutButton").addEventListener("click", async () => {
-    await signOut(auth);
-    window.location.replace("login.html");
-  });
-</script>
+<script type="module" src="js/admin-dashboard.js"></script>
 </body>
 </html>

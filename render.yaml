@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: safer-minds-website
+    runtime: node
+    autoDeploy: false
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: safer_minds
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PUBLIC_APP_URL
+        value: https://saferminds.angazacode.top
+      - key: CORS_ORIGINS
+        value: https://saferminds.angazacode.top
+      - key: INITIAL_ADMIN_EMAIL
+        value: komic102@gmail.com
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false

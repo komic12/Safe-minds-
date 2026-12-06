@@ -1,13 +1,95 @@
-# AI for Safer Minds — Compose onboarding and dashboard
+# Safer Minds — Website and Android application
 
-A self-contained Jetpack Compose starter implementing the onboarding flow and dashboard from the reference UI.
+This repository contains the vanilla-JavaScript Safer Minds website and its
+Jetpack Compose Android application.
+
+## Website backend migration
+
+The vanilla-JavaScript website backend uses Node.js 24, Express, Mongoose,
+and MongoDB. The Android app remains on its existing Firebase backend;
+website and Android accounts and conversations are separate. MongoDB Atlas
+must be provisioned separately from the Render web service.
+
+### Local development
+
+From PowerShell in the repository:
+
+```powershell
+cd C:\Users\HP\Desktop\Safe-minds-
+npm ci
+npm test
+```
+
+The automated API tests use Mongoose with a temporary in-memory MongoDB replica set and do
+not require a production database. The first test run downloads a local
+MongoDB test binary. To run the website server, install MongoDB locally or
+use a MongoDB Atlas connection URI, copy `.env.example` to `.env` only if you
+do not already have an `.env`, and set `MONGODB_URI`, a random `JWT_SECRET`
+of at least 32 characters, and working SMTP settings. Email verification and
+password reset cannot be completed without an SMTP provider.
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm run db:migrate
+npm start
+```
+
+`npm run db:migrate` creates the MongoDB collections, document validators,
+and indexes. It does not import Firebase records.
+
+`npm start` builds the local Socket.IO browser module and serves the website
+and API at `http://localhost:3000`. If you use VS Code Live Server instead,
+run `npm run build:site` first and open its `http://localhost:5500` page; the
+frontend connects to the API on port 3000. The approved local origins are
+already listed in `.env.example`.
+
+Once MongoDB and SMTP are configured, test manually by registering with an
+email inbox you control, following the verification link, signing in, and
+requesting/completing a password reset. The verified `komic102@gmail.com`
+account can perform the one-time first-admin bootstrap. From the admin
+dashboard, assign a verified account the counsellor role, then sign in as
+that account to check counsellor access. Use member search to send an
+invitation, accept it from the recipient account, exchange chat messages,
+check typing presence in two browsers, sign out, and check the dashboards at
+mobile width. Those SMTP-backed/browser flows still require manual verification.
+
+Do not run `npm run db:migrate` against a live database until its contents,
+backup and import plan have been reviewed. The migration command only creates
+the new schema; it does not copy Firebase records.
+
+### Render preparation
+
+[`render.yaml`](render.yaml) defines a Node 24.19.0 web service with
+`npm ci`, `npm start`, and `/api/health`; it does not provision a database.
+Create a MongoDB Atlas cluster separately, set its `MONGODB_URI` as a secret
+on Render, set `MONGODB_DB_NAME`, `PUBLIC_APP_URL`, `CORS_ORIGINS`, and SMTP
+environment values, then run `npm run db:migrate` against that database.
+The health check remains unavailable until the database is connected. No
+deployment, DNS change or production data operation was performed.
+
+### Migration status and data compatibility
+
+- Implemented in code: Express API, Mongoose models and indexes, health endpoint,
+  cookie/JWT authentication, bcrypt password hashing, role checks and audit,
+  first-admin bootstrap, website profile search, invitations, conversations,
+  messages and typing indicators.
+- Not yet verified against a real MongoDB Atlas cluster or SMTP: collection setup,
+  production cookie behavior, email delivery, and end-to-end website flows.
+- Not migrated: existing Firebase website accounts, invitations or chat
+  history. Firebase passwords are not bcrypt hashes and cannot be copied as
+  usable passwords. A data export/import and password-reset plan requires
+  explicit review before any production data is read or changed.
+- Not implemented because the audited website only contained placeholders:
+  appointments, resource management, moderation, reports, and platform
+  settings. The Android app and its Firebase configuration remain untouched.
 
 ## GitHub Pages and Android download
 
-The public landing page is deployed from [`site/`](site/) to
-https://komic12.github.io/Safe-minds-/. GitHub Actions builds a debug APK from
-the `main` branch and publishes it as the page's Android download. This is a
-test build, not a Play Store release.
+GitHub Actions builds a debug APK from the `main` branch and publishes it as
+an Android download on GitHub Pages. This is a test build, not a Play Store
+release. GitHub Pages cannot host the MongoDB-backed website API; use the
+manual Render setup described above after provisioning and reviewing the
+database.
 
 To enable Firebase-backed sign-in, chat, and AI features in the published APK,
 add these repository Actions secrets under **Settings → Secrets and variables

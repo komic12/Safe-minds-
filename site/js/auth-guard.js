@@ -1,18 +1,6 @@
-
-import { auth } from "../firebase.js";
-
-import {
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { ApiError, getCurrentUser } from "./api.js";
 
 document.documentElement.style.visibility = "hidden";
-
-const dashboardRoles = {
-  "dashboard.html": "student",
-  "counsellor-dashboard.html": "counsellor",
-  "admin-dashboard.html": "admin"
-};
 
 const dashboardPages = {
   student: "dashboard.html",
@@ -20,25 +8,7 @@ const dashboardPages = {
   admin: "admin-dashboard.html"
 };
 
-function waitForAuth() {
-  return new Promise((resolve, reject) => {
-    let unsubscribe = () => {};
-
-    unsubscribe = onAuthStateChanged(
-      auth,
-      user => {
-        unsubscribe();
-        resolve(user);
-      },
-      error => {
-        unsubscribe();
-        reject(error);
-      }
-    );
-  });
-}
-
-async function r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8(destination) {
+function redirect(destination) {
   window.location.replace(destination);
   return new Promise(() => {});
 }
@@ -46,57 +16,35 @@ async function r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8(destination) {
 export async function requireAuthRole(expectedRole = null) {
   try {
     const page = window.location.pathname.split("/").pop();
-    const requiredRole = expectedRole || dashboardRoles[page];
-
+    const roleForPage = {
+      "dashboard.html": "student",
+      "counsellor-dashboard.html": "counsellor",
+      "admin-dashboard.html": "admin"
+    }[page];
+    const requiredRole = expectedRole || roleForPage;
     if (!requiredRole || !dashboardPages[requiredRole]) {
       throw new Error("Unknown dashboard or invalid role.");
     }
 
-    const user = await waitForAuth();
-
-    if (!user) {
-      return r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8("login.html");
-    }
-
-    await user.reload();
-
+    const user = await getCurrentUser();
     if (!user.emailVerified) {
-      await signOut(auth);
-      return r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8("login.html?error=email-not-verified");
+      return redirect("login.html?error=email-not-verified");
     }
-
-    const token = await user.getIdTokenResult(true);
-    const actualRole = token.claims.role;
-
-    if (actualRole !== requiredRole) {
-      if (dashboardPages[actualRole]) {
-        return r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8(dashboardPages[actualRole]);
-      }
-
-      await signOut(auth);
-      return r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8("login.html");
+    if (user.role !== requiredRole) {
+      const destination = dashboardPages[user.role];
+      if (destination) return redirect(destination);
+      return redirect("login.html?error=role-not-authorized");
     }
 
     document.documentElement.style.visibility = "visible";
-
-    document.dispatchEvent(
-      new CustomEvent("safer-minds-authenticated", {
-        detail: { user, role: actualRole }
-      })
-    );
-
-    // Dashboard pages expect an object containing user.
-    return { user, role: actualRole };
-
+    document.dispatchEvent(new CustomEvent("safer-minds-authenticated", {
+      detail: { user, role: user.role }
+    }));
+    return { user, role: user.role };
   } catch (error) {
-    console.error("Safer Minds authorization error:", error);
-
-    try {
-      await signOut(auth);
-    } catch (signOutError) {
-      console.error("Sign-out error:", signOutError);
-    }
-
-    return r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8("login.html");
+    const query = error instanceof ApiError && error.status < 500
+      ? "login.html"
+      : "login.html?error=service-unavailable";
+    return redirect(query);
   }
 }

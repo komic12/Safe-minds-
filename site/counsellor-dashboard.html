@@ -76,7 +76,7 @@
         <div class="card">
           <small>Upcoming appointments</small>
           <h2>Not configured</h2>
-          <p>Appointment records are not yet enabled in Firebase.</p>
+          <p>Appointment records are not enabled in the website database.</p>
         </div>
       </div>
 
@@ -95,6 +95,9 @@
           </aside>
           <section class="chat-conversation">
             <div class="chat-header" id="chatHeader"><strong>Select a conversation</strong></div>
+            <button class="action light" id="loadOlderButton" type="button" hidden>
+              Load earlier messages
+            </button>
             <div class="message-list" id="messageList">
               <div class="empty-state">No conversation selected.</div>
             </div>
@@ -109,7 +112,7 @@
       <section id="appointments">
         <div class="section-title"><h2>Appointments</h2></div>
         <div class="panel">
-          <p>Appointment records are not yet enabled in the Firebase data model.</p>
+          <p>Appointment records are not enabled in the website database.</p>
         </div>
       </section>
 
@@ -135,331 +138,11 @@
       </section>
 
       <div class="notice">
-        Student invitations and conversations are limited to records you are authorized to access. Appointment and resource management are not connected to Firebase yet.
+        Student invitations and conversations are limited to records you are authorized to access. Appointment and resource management are not implemented yet.
       </div>
     </div>
   </main>
 </div>
-<script type="module">
-  import { auth, db } from "./firebase.js";
-  import { signOut } from
-    "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-  import { requireAuthRole } from "./js/auth-guard.js";
-  import {
-    collection, doc, getDoc, onSnapshot, query, where,
-    runTransaction, updateDoc, serverTimestamp, addDoc,
-    orderBy, setDoc, deleteDoc, writeBatch
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-  const state = {
-    user: null,
-    profile: null,
-    selectedRoomId: null,
-    unsubscribeMessages: null,
-    unsubscribeTyping: null,
-    typingTimer: null
-  };
-
-  function showProfileMessage(text, isError = false) {
-    const element = document.getElementById("profileMessage");
-    element.textContent = text;
-    element.style.display = "block";
-    element.style.background = isError ? "#fff0f0" : "#eaf8f3";
-    element.style.color = isError ? "#a32626" : "#087e57";
-  }
-
-  async function loadProfile() {
-    const profileDoc = await getDoc(doc(db, "users", state.user.uid));
-    if (!profileDoc.exists()) throw new Error("Your counsellor profile was not found.");
-    state.profile = { uid: state.user.uid, ...profileDoc.data() };
-    document.getElementById("displayName").value = state.profile.displayName || "";
-    document.getElementById("verificationStatus").textContent =
-      state.profile.counsellorVerified === true ? "Verified" : "Pending administrator verification";
-  }
-
-  document.getElementById("profileForm").addEventListener("submit", async event => {
-    event.preventDefault();
-    const name = document.getElementById("displayName").value.trim();
-    if (name.length < 2 || name.length > 80) {
-      showProfileMessage("The name must contain between 2 and 80 characters.", true);
-      return;
-    }
-    const button = event.currentTarget.querySelector("button");
-    button.disabled = true;
-    button.textContent = "Saving...";
-    try {
-      const batch = writeBatch(db);
-      batch.update(doc(db, "users", state.user.uid), { displayName: name });
-      batch.update(doc(db, "inviteDirectory", state.profile.inviteCode), { displayName: name });
-      batch.update(doc(db, "memberDirectory", state.user.uid), {
-        displayName: name,
-        displayNameLower: name.toLowerCase()
-      });
-      await batch.commit();
-      state.profile.displayName = name;
-      showProfileMessage("Your profile name has been updated.");
-    } catch (error) {
-      showProfileMessage(error.message, true);
-    } finally {
-      button.disabled = false;
-      button.textContent = "Save profile name";
-    }
-  });
-
-  function observeInvitations() {
-    onSnapshot(
-      query(collection(db, "chatInvitations"), where("toUid", "==", state.user.uid)),
-      snapshot => {
-        const list = document.getElementById("invitationList");
-        list.replaceChildren();
-        let pending = 0;
-        snapshot.forEach(invitationDoc => {
-          const invitation = invitationDoc.data();
-          if (invitation.status !== "pending") return;
-          pending++;
-          const row = document.createElement("div");
-          row.className = "invitation-row";
-          const identity = document.createElement("div");
-          const name = document.createElement("strong");
-          name.textContent = invitation.fromName || "Student";
-          const status = document.createElement("span");
-          status.className = "subtext";
-          status.textContent = "Pending connection request";
-          identity.append(name, status);
-          const actions = document.createElement("div");
-          const accept = document.createElement("button");
-          accept.className = "action";
-          accept.textContent = "Accept";
-          accept.addEventListener("click", () => acceptInvitation(invitationDoc.id));
-          const decline = document.createElement("button");
-          decline.className = "action light";
-          decline.textContent = "Decline";
-          decline.addEventListener("click", () => declineInvitation(invitationDoc.id));
-          actions.append(accept, decline);
-          row.append(identity, actions);
-          list.appendChild(row);
-        });
-        if (!pending) {
-          const empty = document.createElement("div");
-          empty.className = "empty-state";
-          empty.textContent = "No pending student requests.";
-          list.appendChild(empty);
-        }
-        document.getElementById("pendingRequestsCount").textContent =
-          String(pending);
-      },
-      error => {
-        document.getElementById("pendingRequestsCount").textContent = "Unavailable";
-        console.error("Could not load student requests:", error);
-        const list = document.getElementById("invitationList");
-        list.replaceChildren();
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = `Unable to load student requests: ${error.message}`;
-        list.appendChild(empty);
-      }
-    );
-  }
-
-  async function acceptInvitation(invitationId) {
-    try {
-      await runTransaction(db, async transaction => {
-        const invitationRef = doc(db, "chatInvitations", invitationId);
-        const invitation = await transaction.get(invitationRef);
-        if (!invitation.exists()) throw new Error("This invitation no longer exists.");
-        const data = invitation.data();
-        if (data.toUid !== state.user.uid) throw new Error("This invitation is for another account.");
-        if (data.status !== "pending") throw new Error("This invitation is no longer pending.");
-        const recipientRef = doc(db, "users", state.user.uid);
-        const recipient = await transaction.get(recipientRef);
-        if (!recipient.exists()) throw new Error("Your account profile was not found.");
-        const roomRef = doc(collection(db, "chatRooms"));
-        transaction.set(roomRef, {
-          invitationId,
-          participants: [data.fromUid, state.user.uid],
-          participantNames: {
-            [data.fromUid]: data.fromName,
-            [state.user.uid]: recipient.data().displayName
-          },
-          participantCounsellorStatus: {
-            [data.fromUid]: data.fromCounsellorVerified === true,
-            [state.user.uid]: recipient.data().counsellorVerified === true
-          },
-          relationship: data.relationship,
-          createdAt: serverTimestamp()
-        });
-        transaction.update(invitationRef, {
-          status: "accepted",
-          roomId: roomRef.id,
-          acceptedAt: serverTimestamp()
-        });
-      });
-      location.hash = "#conversations";
-    } catch (error) {
-      alert(error.message);
-    }
-  }
-
-  async function declineInvitation(invitationId) {
-    try {
-      await updateDoc(doc(db, "chatInvitations", invitationId), { status: "declined" });
-    } catch (error) {
-      alert(error.message);
-    }
-  }
-
-  function observeRooms() {
-    onSnapshot(
-      query(collection(db, "chatRooms"), where("participants", "array-contains", state.user.uid)),
-      snapshot => {
-        const list = document.getElementById("roomList");
-        document.getElementById("activeConversationsCount").textContent =
-          String(snapshot.size);
-        list.replaceChildren();
-        snapshot.forEach(roomDoc => {
-          const room = roomDoc.data();
-          const otherUid = room.participants.find(uid => uid !== state.user.uid);
-          const otherName = room.participantNames?.[otherUid] || "Safer Minds member";
-          const row = document.createElement("button");
-          row.type = "button";
-          row.className = "room-row";
-          row.style.width = "100%";
-          row.style.textAlign = "left";
-          row.style.cursor = "pointer";
-          const name = document.createElement("strong");
-          name.textContent = otherName;
-          const status = document.createElement("span");
-          status.className = "subtext";
-          status.textContent = "Student connection";
-          row.append(name, status);
-          row.addEventListener("click", () => openRoom(roomDoc.id, otherName));
-          list.appendChild(row);
-        });
-        if (!list.hasChildNodes()) {
-          const empty = document.createElement("div");
-          empty.className = "empty-state";
-          empty.textContent = "No accepted conversations.";
-          list.appendChild(empty);
-        }
-      },
-      error => {
-        document.getElementById("activeConversationsCount").textContent = "Unavailable";
-        console.error("Could not load counsellor conversations:", error);
-        const list = document.getElementById("roomList");
-        list.replaceChildren();
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = `Unable to load conversations: ${error.message}`;
-        list.appendChild(empty);
-      }
-    );
-  }
-
-  function openRoom(roomId, roomName) {
-    if (state.selectedRoomId && state.selectedRoomId !== roomId) setTyping(false).catch(() => {});
-    state.selectedRoomId = roomId;
-    document.getElementById("chatHeader").replaceChildren();
-    const name = document.createElement("strong");
-    name.textContent = roomName;
-    document.getElementById("chatHeader").appendChild(name);
-    document.getElementById("messageText").disabled = false;
-    document.getElementById("sendButton").disabled = false;
-    if (state.unsubscribeMessages) state.unsubscribeMessages();
-    if (state.unsubscribeTyping) state.unsubscribeTyping();
-    state.unsubscribeMessages = onSnapshot(
-      query(collection(db, "chatRooms", roomId, "messages"), orderBy("createdAt")),
-      snapshot => {
-        const list = document.getElementById("messageList");
-        list.replaceChildren();
-        snapshot.forEach(messageDoc => {
-          const message = messageDoc.data();
-          const bubble = document.createElement("div");
-          bubble.className = "message-bubble" +
-            (message.senderUid === state.user.uid ? " mine" : "");
-          bubble.textContent = message.text;
-          const meta = document.createElement("span");
-          meta.className = "message-meta";
-          const date = message.createdAt?.toDate ? message.createdAt.toDate() : null;
-          meta.textContent = date
-            ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-            : "Sending...";
-          bubble.appendChild(meta);
-          list.appendChild(bubble);
-        });
-        list.scrollTop = list.scrollHeight;
-      }
-    );
-    state.unsubscribeTyping = onSnapshot(
-      collection(db, "chatRooms", roomId, "typingUsers"),
-      snapshot => {
-        const header = document.getElementById("chatHeader");
-        const existing = header.querySelector(".typing-status");
-        if (existing) existing.remove();
-        snapshot.docs.forEach(typingDoc => {
-          if (typingDoc.id === state.user.uid) return;
-          if (typingDoc.data().isTyping === true) {
-            const status = document.createElement("span");
-            status.className = "typing-status subtext";
-            status.textContent = "Typing...";
-            header.appendChild(status);
-          }
-        });
-      }
-    );
-  }
-
-  async function setTyping(isTyping) {
-    if (!state.selectedRoomId) return;
-    const typingRef = doc(db, "chatRooms", state.selectedRoomId, "typingUsers", state.user.uid);
-    if (isTyping) {
-      await setDoc(typingRef, { isTyping: true, updatedAt: serverTimestamp() });
-    } else {
-      await deleteDoc(typingRef);
-    }
-  }
-
-  document.getElementById("messageText").addEventListener("input", () => {
-    setTyping(true).catch(() => {});
-    clearTimeout(state.typingTimer);
-    state.typingTimer = setTimeout(() => setTyping(false).catch(() => {}), 1500);
-  });
-
-  document.getElementById("messageForm").addEventListener("submit", async event => {
-    event.preventDefault();
-    if (!state.selectedRoomId) return;
-    const input = document.getElementById("messageText");
-    const text = input.value.trim();
-    if (!text || text.length > 2000) return;
-    try {
-      await addDoc(collection(db, "chatRooms", state.selectedRoomId, "messages"), {
-        senderUid: state.user.uid,
-        senderName: state.profile.displayName,
-        text,
-        createdAt: serverTimestamp()
-      });
-      input.value = "";
-      await setTyping(false);
-    } catch (error) {
-      alert(error.message);
-    }
-  });
-
-  requireAuthRole("counsellor")
-    .then(async ({ user }) => {
-      state.user = user;
-      const profile = document.querySelector(".profile");
-      if (profile) profile.textContent = user.displayName || user.email || "Counsellor";
-      await loadProfile();
-      observeInvitations();
-      observeRooms();
-    })
-    .catch(error => console.warn(error.message));
-
-  document.getElementById("logoutButton").addEventListener("click", async () => {
-    await setTyping(false).catch(() => {});
-    await signOut(auth);
-    window.location.replace("login.html");
-  });
-</script>
+<script type="module" src="js/counsellor-dashboard.js"></script>
 </body>
 </html>
