@@ -12,6 +12,15 @@ const reportUpdateSchema = z.object({
   contentAction: z.enum(["keep", "hide", "remove", "restore"]).default("keep"),
   note: z.string().trim().max(1000).default("")
 }).strict();
+const skillModerationListSchema = z.object({
+  status: z.enum(["pending", "approved", "rejected", "suspended", "all"]).default("pending"),
+  page: z.coerce.number().int().min(1).max(100).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20)
+}).strict();
+const skillModerationUpdateSchema = z.object({
+  action: z.enum(["approve", "reject", "suspend", "restore"]),
+  reason: z.string().trim().min(1).max(1000)
+}).strict();
 
 function createAdminRouter({ database }) {
   const router = express.Router();
@@ -23,8 +32,152 @@ function createAdminRouter({ database }) {
     CommunityPost,
     CommunityComment,
     CommunityReport,
-    ModerationAction
+    ModerationAction,
+    SkillListing,
+    SkillExchangeProposal,
+    SkillModerationAction
   } = database.models;
+
+  router.get("/skills", async (request, response) => {
+    const parsed = skillModerationListSchema.safeParse(request.query);
+    if (!parsed.success) {
+      throw new AppError(400, "invalid_skill_filter", "The skill moderation filter is invalid.");
+    }
+
+    const { status, page, limit } = parsed.data;
+    const filter = { deletedAt: null };
+    if (status !== "all") filter.moderationStatus = status;
+    const [records, total] = await Promise.all([
+      SkillListing.find(filter)
+        .sort({ createdAt: 1, _id: 1 })
+        .skip((page - 1) * limit)
+        .limit(limit + 1)
+        .lean()
+        .exec(),
+      SkillListing.countDocuments(filter).exec()
+    ]);
+    const hasMore = records.length > limit;
+    const selected = records.slice(0, limit);
+    const owners = selected.length
+      ? await database.models.User.find({
+        _id: { $in: [...new Set(selected.map(listing => listing.ownerUserId))] }
+      }).select("_id displayName role counsellorVerified").lean().exec()
+      : [];
+    const ownersById = new Map(owners.map(owner => [owner._id, owner]));
+
+    response.json({
+      total,
+      listings: selected.map(listing => ({
+        id: listing._id,
+        title: listing.title,
+        description: listing.description,
+        category: listing.category,
+        experienceLevel: listing.experienceLevel,
+        exchangeMethod: listing.exchangeMethod,
+        canTeach: listing.canTeach,
+        wantsToLearn: listing.wantsToLearn,
+        status: listing.status,
+        moderationStatus: listing.moderationStatus,
+        createdAt: listing.createdAt,
+        updatedAt: listing.updatedAt,
+        provider: ownersById.has(listing.ownerUserId)
+          ? {
+            id: ownersById.get(listing.ownerUserId)._id,
+            displayName: ownersById.get(listing.ownerUserId).displayName,
+            role: ownersById.get(listing.ownerUserId).role,
+            counsellorVerified: Boolean(ownersById.get(listing.ownerUserId).counsellorVerified)
+          }
+          : null
+      })),
+      hasMore,
+      nextPage: hasMore ? page + 1 : null
+    });
+  });
+
+  router.patch("/skills/:listingId/moderation", async (request, response) => {
+    const listingId = z.string().uuid().safeParse(request.params.listingId);
+    const input = skillModerationUpdateSchema.safeParse(request.body);
+    if (!listingId.success || !input.success) {
+      throw new AppError(400, "invalid_skill_moderation", "The moderation action is invalid.");
+    }
+
+    const now = new Date();
+    let updatedListing;
+    await database.withTransaction(async session => {
+      const listing = await SkillListing.findOne({
+        _id: listingId.data,
+        deletedAt: null
+      }).session(session).lean().exec();
+      if (!listing) {
+        throw new AppError(404, "skill_listing_not_found", "This skill listing is unavailable.");
+      }
+
+      const nextStatusByAction = {
+        approve: listing.moderationStatus === "pending" ? "approved" : null,
+        reject: ["pending", "approved"].includes(listing.moderationStatus)
+          ? "rejected"
+          : null,
+        suspend: listing.moderationStatus === "approved" ? "suspended" : null,
+        restore: listing.moderationStatus === "suspended" ? "approved" : null
+      };
+      const nextModerationStatus = nextStatusByAction[input.data.action];
+      if (!nextModerationStatus) {
+        throw new AppError(
+          409,
+          "invalid_skill_moderation_transition",
+          "This listing cannot be changed with that moderation action."
+        );
+      }
+
+      const update = await SkillListing.updateOne(
+        {
+          _id: listing._id,
+          moderationStatus: listing.moderationStatus,
+          deletedAt: null
+        },
+        { $set: { moderationStatus: nextModerationStatus, updatedAt: now } },
+        { session, runValidators: true }
+      ).exec();
+      if (update.modifiedCount !== 1) {
+        throw new AppError(
+          409,
+          "skill_listing_changed",
+          "This listing changed while it was being moderated. Refresh and try again."
+        );
+      }
+
+      await SkillModerationAction.create([{
+        _id: randomUUID(),
+        listingId: listing._id,
+        adminUserId: request.auth.userId,
+        action: input.data.action === "approve"
+          ? "approved"
+          : input.data.action === "reject"
+            ? "rejected"
+            : input.data.action === "suspend"
+              ? "suspended"
+              : "restored",
+        reason: input.data.reason,
+        createdAt: now
+      }], { session });
+
+      if (nextModerationStatus !== "approved") {
+        await SkillExchangeProposal.updateMany(
+          { listingId: listing._id, status: "pending" },
+          { $set: { status: "cancelled", updatedAt: now } },
+          { session, runValidators: true }
+        ).exec();
+      }
+      updatedListing = {
+        id: listing._id,
+        status: listing.status,
+        moderationStatus: nextModerationStatus,
+        updatedAt: now
+      };
+    });
+
+    response.json({ listing: updatedListing });
+  });
 
   router.get("/users", async (request, response) => {
     const [records, registeredUsers, verifiedCounsellors] = await Promise.all([

@@ -12,9 +12,15 @@ const { createUsersRouter } = require("./routes/users");
 const { createInvitationsRouter } = require("./routes/invitations");
 const { createConversationsRouter } = require("./routes/conversations");
 const { createNotificationsRouter } = require("./routes/notifications");
+const {
+  createSkillsRouter,
+  createSkillExchangeProposalsRouter
+} = require("./routes/skills");
 const { createAdminRouter } = require("./routes/admin");
 const { createBootstrapAdminRouter } = require("./routes/bootstrap-admin");
 const { createCommunityRouter } = require("./routes/community");
+const { createGroupsRouter } = require("./routes/groups");
+const { createChessRouter, createCheckersRouter } = require("./routes/games");
 const { createSearchRouter } = require("./routes/search");
 const { createPeerPalRouter } = require("./routes/peerpal");
 const { createMailer } = require("./services/mailer");
@@ -156,6 +162,150 @@ function createApp({ env, database, mailer }) {
       }
     }
   });
+  const skillReadLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 60,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many Skill Exchange requests. Try again shortly."
+      }
+    }
+  });
+  const skillListingLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many skill listings were created. Try again later."
+      }
+    }
+  });
+  const skillProposalLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many skill proposals were submitted. Try again later."
+      }
+    }
+  });
+  const groupsLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 90,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many Groups requests. Try again shortly."
+      }
+    }
+  });
+  const gamesLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 90,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many Games requests. Try again shortly."
+      }
+    }
+  });
+  const gameActionLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 12,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many game actions were requested. Try again later."
+      }
+    }
+  });
+  const gameMoveLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 240,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many game moves were requested. Try again later."
+      }
+    }
+  });
+  const groupCreationLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many groups were created. Try again later."
+      }
+    }
+  });
+  const groupInvitationLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many group invitations were sent. Try again later."
+      }
+    }
+  });
+  const groupJoinLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many group join requests were submitted. Try again later."
+      }
+    }
+  });
+  const groupManagementLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many group management changes were requested. Try again later."
+      }
+    }
+  });
+  const groupContentLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 30,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many group discussions or replies were created. Try again shortly."
+      }
+    }
+  });
   const peerPalLimiter = rateLimit({
     windowMs: 60 * 1000,
     limit: 20,
@@ -180,6 +330,47 @@ function createApp({ env, database, mailer }) {
   app.use("/api/users/search", searchLimiter);
   app.use("/api/conversations/search", searchLimiter);
   app.use("/api/community/search", searchLimiter);
+  app.use("/api/skills", skillReadLimiter);
+  app.use("/api/skill-exchange/proposals", skillReadLimiter);
+  app.use("/api/groups", groupsLimiter);
+  app.use("/api/games", gamesLimiter);
+  app.post("/api/games/chess/challenges", gameActionLimiter);
+  app.post("/api/games/chess/matchmaking", gameActionLimiter);
+  app.post("/api/games/chess/matches/:matchId/moves", gameMoveLimiter);
+  app.post("/api/games/chess/matches/:matchId/resign", gameActionLimiter);
+  app.post("/api/games/chess/matches/:matchId/rematch", gameActionLimiter);
+  app.post("/api/games/chess/matches/:matchId/draw-offer", gameActionLimiter);
+  app.patch("/api/games/chess/matches/:matchId/draw-offer", gameActionLimiter);
+  app.post("/api/games/chess/matches/:matchId/draw-claim", gameActionLimiter);
+  app.post("/api/games/challenges", gameActionLimiter);
+  app.post("/api/games/matchmaking", gameActionLimiter);
+  app.post("/api/games/matches/:matchId/moves", gameMoveLimiter);
+  app.post("/api/games/matches/:matchId/resign", gameActionLimiter);
+  app.post("/api/games/matches/:matchId/rematch", gameActionLimiter);
+  app.post("/api/skills", skillListingLimiter);
+  app.post("/api/skills/:listingId/proposals", skillProposalLimiter);
+  app.post("/api/groups", groupCreationLimiter);
+  app.post("/api/groups/:groupId/invitations", groupInvitationLimiter);
+  app.post("/api/groups/:groupId/join", groupJoinLimiter);
+  app.post("/api/groups/:groupId/discussions", groupContentLimiter);
+  app.post("/api/groups/:groupId/discussions/:discussionId/replies", groupContentLimiter);
+  app.patch(
+    "/api/groups/:groupId/requests/:requestId",
+    groupManagementLimiter
+  );
+  app.patch(
+    "/api/groups/:groupId/members/:userId",
+    groupManagementLimiter
+  );
+  app.post("/api/groups/:groupId/transfer-owner", groupManagementLimiter);
+  app.patch(
+    "/api/groups/:groupId/discussions/:discussionId/moderation",
+    groupManagementLimiter
+  );
+  app.patch(
+    "/api/groups/:groupId/replies/:replyId/moderation",
+    groupManagementLimiter
+  );
 
   app.use("/api/health", createHealthRouter(database));
 
@@ -227,6 +418,21 @@ function createApp({ env, database, mailer }) {
   );
 
   app.use(
+    "/api/skills",
+    auth.requireAuth,
+    auth.requireEmailVerified,
+    auth.requireRole("student", "counsellor"),
+    createSkillsRouter({ database })
+  );
+  app.use(
+    "/api/skill-exchange/proposals",
+    auth.requireAuth,
+    auth.requireEmailVerified,
+    auth.requireRole("student", "counsellor"),
+    createSkillExchangeProposalsRouter({ database })
+  );
+
+  app.use(
     "/api/notifications",
     auth.requireAuth,
     createNotificationsRouter({ database })
@@ -237,6 +443,27 @@ function createApp({ env, database, mailer }) {
     auth.requireAuth,
     auth.requireEmailVerified,
     createCommunityRouter({ database })
+  );
+  app.use(
+    "/api/groups",
+    auth.requireAuth,
+    auth.requireEmailVerified,
+    auth.requireRole("student", "counsellor"),
+    createGroupsRouter({ database })
+  );
+  app.use(
+    "/api/games/chess",
+    auth.requireAuth,
+    auth.requireEmailVerified,
+    auth.requireRole("student", "counsellor"),
+    createChessRouter({ database })
+  );
+  app.use(
+    "/api/games",
+    auth.requireAuth,
+    auth.requireEmailVerified,
+    auth.requireRole("student", "counsellor"),
+    createCheckersRouter({ database })
   );
   app.use(
     "/api/peerpal",

@@ -1,6 +1,13 @@
 import { apiRequest, getSafeErrorMessage, signOut } from "./api.js";
 import { requireAuthRole } from "./auth-guard.js";
 
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
 function showEmpty(container, text) {
   container.replaceChildren();
   const empty = document.createElement("div");
@@ -240,11 +247,164 @@ async function loadReports(status = "pending") {
   }
 }
 
+let skillModerationPage = 1;
+let skillModerationHasMore = false;
+
+function skillModerationDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Unknown date" : date.toLocaleString();
+}
+
+function skillModerationHumanize(value) {
+  return String(value || "")
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, character => character.toUpperCase());
+}
+
+function createSkillModerationCard(listing) {
+  const card = document.createElement("article");
+  card.className = "skill-admin-card";
+
+  const header = document.createElement("div");
+  header.className = "skill-admin-card-header";
+  const title = document.createElement("h3");
+  title.textContent = listing.title;
+  const status = document.createElement("span");
+  status.className = `skill-badge ${listing.moderationStatus}`;
+  status.textContent = skillModerationHumanize(listing.moderationStatus);
+  header.append(title, status);
+
+  const description = document.createElement("p");
+  description.textContent = listing.description;
+  const provider = document.createElement("p");
+  provider.textContent = `Provider: ${listing.provider?.displayName || "Unavailable"} (${listing.provider?.role || "member"})`;
+  const meta = document.createElement("p");
+  meta.textContent =
+    `Category: ${listing.category} · Experience: ${skillModerationHumanize(listing.experienceLevel)} · Method: ${skillModerationHumanize(listing.exchangeMethod)} · Created ${skillModerationDate(listing.createdAt)}`;
+  const teach = document.createElement("p");
+  teach.textContent = `Can teach: ${listing.canTeach}`;
+  const learn = document.createElement("p");
+  learn.textContent = `Wants to learn: ${listing.wantsToLearn}`;
+  card.append(header, description, provider, meta, teach, learn);
+
+  const controls = document.createElement("div");
+  controls.className = "skill-admin-controls";
+
+  const actionLabel = document.createElement("label");
+  actionLabel.textContent = "Action";
+  const actionSelect = document.createElement("select");
+  actionSelect.className = "role-select";
+  actionSelect.setAttribute("aria-label", `Moderation action for ${listing.title}`);
+  const actionOptions = {
+    pending: [
+      ["approve", "Approve"],
+      ["reject", "Reject"]
+    ],
+    approved: [
+      ["reject", "Reject"],
+      ["suspend", "Suspend"]
+    ],
+    suspended: [["restore", "Restore"]],
+    rejected: []
+  }[listing.moderationStatus] || [];
+  for (const [value, label] of actionOptions) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    actionSelect.appendChild(option);
+  }
+  actionSelect.disabled = actionOptions.length === 0;
+  actionLabel.appendChild(actionSelect);
+
+  const reasonLabel = document.createElement("label");
+  reasonLabel.textContent = "Reason";
+  const reason = document.createElement("textarea");
+  reason.required = true;
+  reason.maxLength = 1000;
+  reason.placeholder = "Record a moderation reason";
+  reason.setAttribute("aria-label", `Moderation reason for ${listing.title}`);
+  reasonLabel.appendChild(reason);
+
+  const apply = document.createElement("button");
+  apply.className = "action";
+  apply.type = "button";
+  apply.textContent = "Apply action";
+  apply.disabled = actionOptions.length === 0;
+  apply.addEventListener("click", async () => {
+    const moderationReason = reason.value.trim();
+    if (!moderationReason) {
+      window.alert("Enter a moderation reason.");
+      reason.focus();
+      return;
+    }
+    if (!window.confirm(`Confirm ${actionSelect.value} for this skill listing?`)) return;
+    apply.disabled = true;
+    apply.textContent = "Applying...";
+    try {
+      await apiRequest(`/admin/skills/${encodeURIComponent(listing.id)}/moderation`, {
+        method: "PATCH",
+        body: {
+          action: actionSelect.value,
+          reason: moderationReason
+        }
+      });
+      await loadSkillModeration(
+        document.getElementById("skillModerationStatusFilter").value
+      );
+    } catch (error) {
+      window.alert(getSafeErrorMessage(error));
+      apply.disabled = false;
+      apply.textContent = "Apply action";
+    }
+  });
+
+  controls.append(actionLabel, reasonLabel, apply);
+  card.appendChild(controls);
+  return card;
+}
+
+async function loadSkillModeration(status = "pending", { append = false } = {}) {
+  const container = document.getElementById("skillModerationResults");
+  const more = document.getElementById("skillModerationMore");
+  const page = append ? skillModerationPage + 1 : 1;
+  if (!append) {
+    skillModerationPage = 1;
+    container.replaceChildren();
+    container.appendChild(createElement("div", "empty-state", "Loading skill listings..."));
+  }
+  more.disabled = true;
+  try {
+    const result = await apiRequest(
+      `/admin/skills?status=${encodeURIComponent(status)}&page=${page}&limit=20`
+    );
+    skillModerationPage = page;
+    skillModerationHasMore = result.hasMore;
+    if (!append) container.replaceChildren();
+    if (!result.listings.length && !append) {
+      container.appendChild(createElement("div", "empty-state", "No skill listings match this filter."));
+    } else {
+      for (const listing of result.listings) {
+        container.appendChild(createSkillModerationCard(listing));
+      }
+    }
+    more.hidden = !skillModerationHasMore;
+  } catch (error) {
+    container.replaceChildren();
+    container.appendChild(createElement("div", "empty-state", getSafeErrorMessage(error)));
+  } finally {
+    more.disabled = false;
+  }
+}
+
 requireAuthRole("admin")
   .then(async ({ user }) => {
     const profile = document.querySelector(".profile");
     if (profile) profile.textContent = user.displayName || user.email || "Administrator";
-    await Promise.all([loadMembers(), loadReports()]);
+    await Promise.all([
+      loadMembers(),
+      loadReports(),
+      loadSkillModeration()
+    ]);
   })
   .catch(error => {
     console.error("Could not initialize the admin dashboard.", error);
@@ -264,4 +424,17 @@ document.getElementById("moderationStatusFilter").addEventListener("change", eve
 });
 document.getElementById("refreshReports").addEventListener("click", () => {
   loadReports(document.getElementById("moderationStatusFilter").value);
+});
+
+document.getElementById("skillModerationStatusFilter").addEventListener("change", event => {
+  loadSkillModeration(event.currentTarget.value);
+});
+document.getElementById("refreshSkillModeration").addEventListener("click", () => {
+  loadSkillModeration(document.getElementById("skillModerationStatusFilter").value);
+});
+document.getElementById("skillModerationMore").addEventListener("click", () => {
+  loadSkillModeration(
+    document.getElementById("skillModerationStatusFilter").value,
+    { append: true }
+  );
 });

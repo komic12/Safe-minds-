@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/search.css">
   <link rel="stylesheet" href="css/admin-dashboard.css">
+  <link rel="stylesheet" href="css/skill-exchange.css">
 </head>
 <body class="admin-dashboard">
 <div class="layout">
@@ -19,6 +20,7 @@
     <a class="nav-link" href="#users">User management</a>
     <a class="nav-link" href="#counsellors">Counsellor verification</a>
     <a class="nav-link" href="#moderation">Community moderation</a>
+    <a class="nav-link" href="#skill-moderation">Skill Exchange moderation</a>
     <a class="nav-link" href="#resources">Resources management</a>
     <a class="nav-link" href="#reports">Reports</a>
     <div class="nav-label">System</div>
@@ -94,6 +96,26 @@
           <div class="admin-table-wrap" id="moderationReportList" aria-live="polite">
             <div class="empty-state">Loading reports...</div>
           </div>
+        </div>
+      </section>
+
+      <section id="skill-moderation">
+        <div class="section-title"><h2>Skill Exchange moderation</h2></div>
+        <div class="panel">
+          <p>Review member and counsellor listings. Actions are authorized and audited by the server.</p>
+          <label for="skillModerationStatusFilter">Show listings</label>
+          <select class="role-select" id="skillModerationStatusFilter">
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="suspended">Suspended</option>
+            <option value="all">All</option>
+          </select>
+          <button class="action light" id="refreshSkillModeration" type="button">Refresh</button>
+          <div id="skillModerationResults" class="skill-admin-results" aria-live="polite">
+            <div class="empty-state">Loading skill listings...</div>
+          </div>
+          <button id="skillModerationMore" class="action light skill-load-more" type="button" hidden>Load more</button>
         </div>
       </section>
 

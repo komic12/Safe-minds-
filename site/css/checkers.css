@@ -1,0 +1,55 @@
+.checkers-workspace{display:grid;gap:16px}
+.checkers-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(125deg,#fff 35%,#f2ebfb)}
+.checkers-hero h1{margin:4px 0 7px;color:var(--purple-dark);font-size:28px}
+.checkers-hero p:last-child{max-width:620px;margin:0;color:var(--muted);line-height:1.55}
+.checkers-connection{flex:none;padding:7px 10px;border-radius:20px;background:#fff;color:var(--muted);font-size:12px;font-weight:800}
+.checkers-connection.is-online{background:#e8f7ef;color:#187449}
+.checkers-connection.is-offline{background:#fff1e9;color:#9b4c23}
+.checkers-message{padding:11px 14px;border:1px solid #d6eedf;border-radius:10px;background:#edf9f1;color:#246342;line-height:1.45}
+.checkers-message.is-error{border-color:#f0d0d0;background:#fff1f1;color:#9d2929}
+.checkers-lobby,.checkers-match{display:grid;gap:14px}
+.checkers-lobby-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.checkers-lobby-actions h2,.checkers-panel h2{margin:0 0 5px;color:var(--purple-dark);font-size:17px}
+.checkers-lobby-actions p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.checkers-panel{min-width:0;padding:16px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.checkers-panel>h2{margin-bottom:12px}
+.checkers-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.checkers-results,.checkers-list{display:grid;gap:9px;margin-top:12px}
+.checkers-search-result,.checkers-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.checkers-search-result strong,.checkers-list-row strong{display:block;color:var(--text)}
+.checkers-meta{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.checkers-two-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.checkers-row-actions{display:flex;flex-wrap:wrap;gap:6px}
+.checkers-queue{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #ded0f1;border-radius:11px;background:var(--soft);color:var(--purple-dark);font-size:13px}
+.checkers-match-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.checkers-match-status{color:var(--purple-dark);font-weight:800;text-align:center}
+.checkers-timer{min-width:68px;padding:8px 10px;border-radius:9px;background:#fff;border:1px solid var(--border);text-align:center;font-variant-numeric:tabular-nums;font-weight:800;color:var(--purple-dark)}
+.checkers-player-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.checkers-player-card{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.checkers-player-card.is-you{border-color:#c8b3e5;background:#fbf9fe}
+.checkers-player-card>div{min-width:0;flex:1}
+.checkers-player-card strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--purple-dark)}
+.checkers-avatar{width:42px;height:42px;flex:none;border:3px solid #c64a54;border-radius:50%;display:grid;place-items:center;background:#f8e1e3;color:#7f2630;font-size:12px;font-weight:900}
+.checkers-avatar.black{border-color:#36333b;background:#e9e7eb;color:#27242b}
+.checkers-turn-indicator{padding:5px 8px;border-radius:16px;background:var(--soft);color:var(--purple-dark);font-size:10px;font-weight:900}
+.checkers-game-layout{display:grid;grid-template-columns:minmax(300px,560px) minmax(210px,1fr);align-items:start;gap:14px}
+.checkers-board-wrap{min-width:0}
+.checkers-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:8px solid #43216f;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 10px 24px #29143c22}
+.checkers-square{position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-radius:0;cursor:pointer}
+.checkers-square.light-square{background:#f2e7d5}
+.checkers-square.dark{background:#6d4d7f}
+.checkers-square:disabled{cursor:default}
+.checkers-square.selected{box-shadow:inset 0 0 0 4px #f4d45c}
+.checkers-square.legal-target:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#c9e8a7;box-shadow:0 0 0 2px #315c2b88}
+.checkers-piece{position:relative;z-index:1;display:grid;place-items:center;width:72%;height:72%;border:3px solid #fff9;border-radius:50%;box-shadow:0 3px 4px #20182c55;font-size:clamp(10px,2.1vw,17px);font-weight:900}
+.checkers-piece.red{background:radial-gradient(circle at 35% 28%,#f28a8d,#b72f3c 75%);color:#fff}
+.checkers-piece.black{background:radial-gradient(circle at 35% 28%,#68636d,#211f26 75%);color:#fff}
+.checkers-actions{display:flex;justify-content:center;gap:8px;padding:12px}
+.checkers-history-panel{position:sticky;top:82px}
+.checkers-move-history{display:grid;gap:5px;max-height:520px;overflow:auto;margin:0;padding:0;list-style:none}
+.checkers-move-history li:not(.empty-state){padding:8px 9px;border-radius:8px;background:#faf8fc;color:#494451;font-size:12px;line-height:1.5}
+.checkers-move-history .empty-state{padding:13px}
+.checkers-workspace [hidden]{display:none!important}
+@media(max-width:850px){.checkers-game-layout{grid-template-columns:minmax(0,1fr)}.checkers-board{max-width:560px;margin:auto}.checkers-history-panel{position:static}.checkers-move-history{max-height:220px}}
+@media(max-width:600px){.checkers-hero,.checkers-lobby-actions{align-items:flex-start;flex-direction:column}.checkers-hero{padding:16px}.checkers-hero h1{font-size:24px}.checkers-two-columns{grid-template-columns:1fr}.checkers-match-heading{grid-template-columns:1fr auto}.checkers-match-status{grid-column:1/-1;grid-row:1;text-align:left}.checkers-match-heading>[data-checkers-back]{grid-column:1;grid-row:2}.checkers-timer{grid-column:2;grid-row:2}.checkers-player-row{gap:7px}.checkers-player-card{padding:8px;gap:7px}.checkers-avatar{width:34px;height:34px}.checkers-turn-indicator{display:none}.checkers-search-result,.checkers-list-row{align-items:flex-start;flex-direction:column}.checkers-search-result>.action,.checkers-list-row>.action{align-self:flex-start}.checkers-row-actions{width:100%}.checkers-board{border-width:5px}.checkers-piece{border-width:2px}}
+@media(max-width:760px){.mobile-nav{grid-template-columns:repeat(8,minmax(0,1fr))}}

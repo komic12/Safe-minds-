@@ -188,7 +188,13 @@ function createModels(connection) {
         "chat_message",
         "role_changed",
         "community_comment",
-        "community_reaction"
+        "community_reaction",
+        "skill_exchange_proposal",
+        "skill_exchange_response",
+        "group_invitation",
+        "group_join_request",
+        "group_membership",
+        "group_discussion_reply"
       ]
     },
     title: { type: String, required: true, maxlength: 120 },
@@ -196,7 +202,19 @@ function createModels(connection) {
     resourceType: {
       type: String,
       required: true,
-      enum: ["invitation", "conversation", "account", "community_post", "community_comment"]
+      enum: [
+        "invitation",
+        "conversation",
+        "account",
+        "community_post",
+        "community_comment",
+        "skill_exchange_proposal",
+        "group",
+        "group_invitation",
+        "group_join_request",
+        "group_discussion",
+        "group_reply"
+      ]
     },
     resourceId: { type: String, required: true },
     createdAt: { type: Date, required: true, default: Date.now },
@@ -358,6 +376,626 @@ function createModels(connection) {
     name: "moderation_actions_report"
   });
 
+  const skillListingSchema = new Schema({
+    _id: { type: String, required: true },
+    ownerUserId: { type: String, ref: "User", required: true },
+    title: { type: String, required: true, minlength: 3, maxlength: 100 },
+    description: { type: String, required: true, minlength: 1, maxlength: 2000 },
+    category: { type: String, required: true, minlength: 2, maxlength: 80 },
+    categoryKey: { type: String, required: true, maxlength: 80 },
+    experienceLevel: {
+      type: String,
+      required: true,
+      enum: ["beginner", "intermediate", "advanced", "expert"]
+    },
+    exchangeMethod: {
+      type: String,
+      required: true,
+      enum: ["teaching", "skill_swap", "both"]
+    },
+    canTeach: { type: String, required: true, minlength: 1, maxlength: 1000 },
+    wantsToLearn: { type: String, required: true, minlength: 1, maxlength: 1000 },
+    status: {
+      type: String,
+      required: true,
+      enum: ["active", "inactive"],
+      default: "active"
+    },
+    moderationStatus: {
+      type: String,
+      required: true,
+      enum: ["pending", "approved", "rejected", "suspended"],
+      default: "pending"
+    },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    deletedAt: { type: Date, default: null }
+  }, {
+    collection: "skillListings",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  skillListingSchema.index({
+    status: 1,
+    moderationStatus: 1,
+    deletedAt: 1,
+    createdAt: -1,
+    _id: -1
+  }, { name: "skill_listings_public_feed" });
+  skillListingSchema.index({
+    status: 1,
+    moderationStatus: 1,
+    deletedAt: 1,
+    categoryKey: 1,
+    createdAt: -1,
+    _id: -1
+  }, { name: "skill_listings_public_category" });
+  skillListingSchema.index({
+    ownerUserId: 1,
+    deletedAt: 1,
+    createdAt: -1
+  }, { name: "skill_listings_owner_created" });
+  skillListingSchema.index({
+    title: "text",
+    description: "text",
+    category: "text",
+    canTeach: "text",
+    wantsToLearn: "text"
+  }, { name: "skill_listings_text_search" });
+
+  const skillExchangeProposalSchema = new Schema({
+    _id: { type: String, required: true },
+    listingId: { type: String, ref: "SkillListing", required: true },
+    proposerUserId: { type: String, ref: "User", required: true },
+    recipientUserId: { type: String, ref: "User", required: true },
+    proposalType: {
+      type: String,
+      required: true,
+      enum: ["teaching", "skill_swap"]
+    },
+    message: { type: String, required: true, minlength: 1, maxlength: 1000 },
+    offeredSkill: { type: String, default: null, maxlength: 500 },
+    status: {
+      type: String,
+      required: true,
+      enum: ["pending", "accepted", "declined", "withdrawn", "cancelled"],
+      default: "pending"
+    },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now }
+  }, {
+    collection: "skillExchangeProposals",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  skillExchangeProposalSchema.index(
+    { listingId: 1, proposerUserId: 1 },
+    {
+      unique: true,
+      partialFilterExpression: { status: "pending" },
+      name: "skill_proposals_one_pending_per_listing_proposer"
+    }
+  );
+  skillExchangeProposalSchema.index({
+    recipientUserId: 1,
+    status: 1,
+    createdAt: -1
+  }, { name: "skill_proposals_recipient_status_created" });
+  skillExchangeProposalSchema.index({
+    proposerUserId: 1,
+    status: 1,
+    createdAt: -1
+  }, { name: "skill_proposals_proposer_status_created" });
+
+  const skillModerationActionSchema = new Schema({
+    _id: { type: String, required: true },
+    listingId: { type: String, ref: "SkillListing", required: true },
+    adminUserId: { type: String, ref: "User", required: true },
+    action: {
+      type: String,
+      required: true,
+      enum: ["approved", "rejected", "suspended", "restored"]
+    },
+    reason: { type: String, required: true, minlength: 1, maxlength: 1000 },
+    createdAt: { type: Date, required: true, default: Date.now }
+  }, {
+    collection: "skillModerationActions",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  skillModerationActionSchema.index({
+    listingId: 1,
+    createdAt: -1
+  }, { name: "skill_moderation_actions_listing_created" });
+  skillModerationActionSchema.index({
+    adminUserId: 1,
+    createdAt: -1
+  }, { name: "skill_moderation_actions_admin_created" });
+
+  const groupSchema = new Schema({
+    _id: { type: String, required: true },
+    ownerUserId: { type: String, ref: "User", required: true },
+    name: { type: String, required: true, minlength: 3, maxlength: 80 },
+    nameNormalized: { type: String, required: true, maxlength: 80 },
+    description: { type: String, required: true, minlength: 1, maxlength: 1500 },
+    category: { type: String, required: true, minlength: 2, maxlength: 60 },
+    categoryKey: { type: String, required: true, maxlength: 60 },
+    rules: { type: String, default: "", maxlength: 2000 },
+    visibility: {
+      type: String,
+      required: true,
+      enum: ["public", "private"]
+    },
+    joinPolicy: {
+      type: String,
+      required: true,
+      enum: ["open", "approval"]
+    },
+    status: {
+      type: String,
+      required: true,
+      enum: ["active", "archived"],
+      default: "active"
+    },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    archivedAt: { type: Date, default: null },
+    deletedAt: { type: Date, default: null }
+  }, {
+    collection: "groups",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  groupSchema.index({
+    visibility: 1,
+    status: 1,
+    deletedAt: 1,
+    categoryKey: 1,
+    createdAt: -1,
+    _id: -1
+  }, { name: "groups_discovery" });
+  groupSchema.index({ ownerUserId: 1, deletedAt: 1, createdAt: -1 }, {
+    name: "groups_owner_created"
+  });
+  groupSchema.index({ nameNormalized: 1, status: 1, deletedAt: 1 }, {
+    name: "groups_name_prefix"
+  });
+  groupSchema.index({ name: "text", description: "text", category: "text" }, {
+    name: "groups_text_search"
+  });
+
+  const groupMembershipSchema = new Schema({
+    _id: { type: String, required: true },
+    groupId: { type: String, ref: "Group", required: true },
+    userId: { type: String, ref: "User", required: true },
+    role: {
+      type: String,
+      required: true,
+      enum: ["member", "moderator"],
+      default: "member"
+    },
+    status: {
+      type: String,
+      required: true,
+      enum: ["active", "left", "banned"],
+      default: "active"
+    },
+    joinedAt: { type: Date, required: true, default: Date.now },
+    leftAt: { type: Date, default: null },
+    bannedAt: { type: Date, default: null },
+    bannedByUserId: { type: String, ref: "User", default: null },
+    banReason: { type: String, default: "", maxlength: 1000 }
+  }, {
+    collection: "groupMemberships",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  groupMembershipSchema.index({ groupId: 1, userId: 1 }, {
+    unique: true,
+    name: "group_memberships_group_user_unique"
+  });
+  groupMembershipSchema.index({ groupId: 1, status: 1, role: 1, joinedAt: 1 }, {
+    name: "group_memberships_group_active"
+  });
+  groupMembershipSchema.index({ userId: 1, status: 1, joinedAt: -1 }, {
+    name: "group_memberships_user_active"
+  });
+
+  const groupInvitationSchema = new Schema({
+    _id: { type: String, required: true },
+    groupId: { type: String, ref: "Group", required: true },
+    inviterUserId: { type: String, ref: "User", required: true },
+    inviteeUserId: { type: String, ref: "User", required: true },
+    status: {
+      type: String,
+      required: true,
+      enum: ["pending", "accepted", "declined", "revoked"],
+      default: "pending"
+    },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    respondedAt: { type: Date, default: null }
+  }, {
+    collection: "groupInvitations",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  groupInvitationSchema.index({ groupId: 1, inviteeUserId: 1 }, {
+    unique: true,
+    partialFilterExpression: { status: "pending" },
+    name: "group_invitations_one_pending"
+  });
+  groupInvitationSchema.index({ inviteeUserId: 1, status: 1, createdAt: -1 }, {
+    name: "group_invitations_incoming"
+  });
+  groupInvitationSchema.index({ inviterUserId: 1, status: 1, createdAt: -1 }, {
+    name: "group_invitations_outgoing"
+  });
+
+  const groupJoinRequestSchema = new Schema({
+    _id: { type: String, required: true },
+    groupId: { type: String, ref: "Group", required: true },
+    requesterUserId: { type: String, ref: "User", required: true },
+    status: {
+      type: String,
+      required: true,
+      enum: ["pending", "approved", "rejected", "cancelled"],
+      default: "pending"
+    },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    reviewedByUserId: { type: String, ref: "User", default: null },
+    reviewedAt: { type: Date, default: null }
+  }, {
+    collection: "groupJoinRequests",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  groupJoinRequestSchema.index({ groupId: 1, requesterUserId: 1 }, {
+    unique: true,
+    partialFilterExpression: { status: "pending" },
+    name: "group_join_requests_one_pending"
+  });
+  groupJoinRequestSchema.index({ groupId: 1, status: 1, createdAt: 1 }, {
+    name: "group_join_requests_group_status"
+  });
+  groupJoinRequestSchema.index({ requesterUserId: 1, status: 1, createdAt: -1 }, {
+    name: "group_join_requests_user_status"
+  });
+
+  const groupDiscussionSchema = new Schema({
+    _id: { type: String, required: true },
+    groupId: { type: String, ref: "Group", required: true },
+    authorUserId: { type: String, ref: "User", required: true },
+    authorDisplayName: { type: String, required: true, maxlength: 80 },
+    body: { type: String, required: true, minlength: 1, maxlength: 4000 },
+    status: {
+      type: String,
+      required: true,
+      enum: ["published", "hidden", "removed"],
+      default: "published"
+    },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    editedAt: { type: Date, default: null },
+    deletedAt: { type: Date, default: null }
+  }, {
+    collection: "groupDiscussions",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  groupDiscussionSchema.index({
+    groupId: 1,
+    status: 1,
+    deletedAt: 1,
+    createdAt: -1,
+    _id: -1
+  }, { name: "group_discussions_feed" });
+  groupDiscussionSchema.index({ authorUserId: 1, createdAt: -1 }, {
+    name: "group_discussions_author"
+  });
+
+  const groupReplySchema = new Schema({
+    _id: { type: String, required: true },
+    groupId: { type: String, ref: "Group", required: true },
+    discussionId: { type: String, ref: "GroupDiscussion", required: true },
+    authorUserId: { type: String, ref: "User", required: true },
+    authorDisplayName: { type: String, required: true, maxlength: 80 },
+    body: { type: String, required: true, minlength: 1, maxlength: 2000 },
+    status: {
+      type: String,
+      required: true,
+      enum: ["published", "hidden", "removed"],
+      default: "published"
+    },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    editedAt: { type: Date, default: null },
+    deletedAt: { type: Date, default: null }
+  }, {
+    collection: "groupReplies",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  groupReplySchema.index({
+    groupId: 1,
+    discussionId: 1,
+    status: 1,
+    deletedAt: 1,
+    createdAt: 1,
+    _id: 1
+  }, { name: "group_replies_discussion" });
+  groupReplySchema.index({ authorUserId: 1, createdAt: -1 }, {
+    name: "group_replies_author"
+  });
+
+  const groupModerationActionSchema = new Schema({
+    _id: { type: String, required: true },
+    groupId: { type: String, ref: "Group", required: true },
+    actorUserId: { type: String, ref: "User", required: true },
+    targetType: {
+      type: String,
+      required: true,
+      enum: ["group", "member", "discussion", "reply"]
+    },
+    targetId: { type: String, required: true },
+    action: {
+      type: String,
+      required: true,
+      enum: [
+        "group_archived",
+        "group_restored",
+        "member_removed",
+        "member_banned",
+        "member_unbanned",
+        "moderator_promoted",
+        "moderator_demoted",
+        "ownership_transferred",
+        "discussion_hidden",
+        "discussion_removed",
+        "discussion_restored",
+        "reply_hidden",
+        "reply_removed",
+        "reply_restored"
+      ]
+    },
+    reason: { type: String, default: "", maxlength: 1000 },
+    createdAt: { type: Date, required: true, default: Date.now }
+  }, {
+    collection: "groupModerationActions",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  groupModerationActionSchema.index({ groupId: 1, createdAt: -1 }, {
+    name: "group_moderation_actions_group"
+  });
+  groupModerationActionSchema.index({ targetType: 1, targetId: 1, createdAt: -1 }, {
+    name: "group_moderation_actions_target"
+  });
+
+  const gameMatchSchema = new Schema({
+    _id: { type: String, required: true },
+    gameType: { type: String, required: true, enum: ["checkers", "chess"] },
+    redUserId: { type: String, ref: "User", required: true },
+    blackUserId: { type: String, ref: "User", required: true },
+    board: {
+      type: [{
+        type: String,
+        enum: ["", "r", "R", "b", "B", "p", "n", "q", "k", "P", "N", "Q", "K"]
+      }],
+      required: true,
+      validate: {
+        validator: board => board.length === 64,
+        message: "A game board must contain exactly 64 squares."
+      }
+    },
+    currentTurn: { type: String, enum: ["r", "b"], required: true },
+    forcedPiece: new Schema({
+      row: { type: Number, min: 0, max: 7 },
+      col: { type: Number, min: 0, max: 7 }
+    }, { _id: false }),
+    fen: { type: String, default: null, maxlength: 120 },
+    pgn: { type: String, default: "", maxlength: 10000 },
+    drawOfferByUserId: { type: String, ref: "User", default: null },
+    status: {
+      type: String,
+      enum: ["active", "completed", "draw", "resigned"],
+      required: true
+    },
+    winnerUserId: { type: String, ref: "User", default: null },
+    resultReason: {
+      type: String,
+      enum: [
+        null,
+        "no_pieces",
+        "no_legal_moves",
+        "threefold_repetition",
+        "fivefold_repetition",
+        "no_progress",
+        "checkmate",
+        "stalemate",
+        "insufficient_material",
+        "fifty_move_rule",
+        "seventyfive_move_rule",
+        "agreement",
+        "resignation"
+      ],
+      default: null
+    },
+    noProgressPlyCount: { type: Number, required: true, min: 0, default: 0 },
+    moveCount: { type: Number, required: true, min: 0, default: 0 },
+    initialPositionKey: { type: String, required: true, maxlength: 140 },
+    version: { type: Number, required: true, min: 0, default: 0 },
+    createdAt: { type: Date, required: true, default: Date.now },
+    startedAt: { type: Date, required: true },
+    updatedAt: { type: Date, required: true, default: Date.now },
+    completedAt: { type: Date, default: null }
+  }, {
+    collection: "gameMatches",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  gameMatchSchema.index({ gameType: 1, status: 1, createdAt: -1 }, {
+    name: "game_matches_type_status_created"
+  });
+  gameMatchSchema.index({ redUserId: 1, status: 1, createdAt: -1 }, {
+    name: "game_matches_red_player"
+  });
+  gameMatchSchema.index({ blackUserId: 1, status: 1, createdAt: -1 }, {
+    name: "game_matches_black_player"
+  });
+
+  const gameChallengeSchema = new Schema({
+    _id: { type: String, required: true },
+    gameType: { type: String, required: true, enum: ["checkers", "chess"] },
+    challengerUserId: { type: String, ref: "User", required: true },
+    challengedUserId: { type: String, ref: "User", required: true },
+    pairKey: { type: String, required: true, maxlength: 73 },
+    status: {
+      type: String,
+      enum: ["pending", "accepted", "declined", "cancelled", "expired"],
+      required: true
+    },
+    matchId: { type: String, ref: "GameMatch", default: null },
+    rematchOf: { type: String, ref: "GameMatch", default: null },
+    createdAt: { type: Date, required: true, default: Date.now },
+    respondedAt: { type: Date, default: null },
+    expiresAt: { type: Date, required: true }
+  }, {
+    collection: "gameChallenges",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  gameChallengeSchema.index({ gameType: 1, pairKey: 1, status: 1 }, {
+    unique: true,
+    partialFilterExpression: { status: "pending" },
+    name: "game_challenges_pending_pair_unique"
+  });
+  gameChallengeSchema.index({ challengedUserId: 1, status: 1, createdAt: -1 }, {
+    name: "game_challenges_recipient"
+  });
+  gameChallengeSchema.index({ challengerUserId: 1, status: 1, createdAt: -1 }, {
+    name: "game_challenges_sender"
+  });
+  gameChallengeSchema.index({ expiresAt: 1, status: 1 }, {
+    name: "game_challenges_expiration"
+  });
+
+  const gameQueueEntrySchema = new Schema({
+    _id: { type: String, required: true },
+    gameType: { type: String, required: true, enum: ["checkers", "chess"] },
+    userId: { type: String, ref: "User", required: true },
+    status: { type: String, enum: ["waiting", "matched", "cancelled"], required: true },
+    matchId: { type: String, ref: "GameMatch", default: null },
+    createdAt: { type: Date, required: true, default: Date.now },
+    updatedAt: { type: Date, required: true, default: Date.now }
+  }, {
+    collection: "gameQueueEntries",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  gameQueueEntrySchema.index({ userId: 1, status: 1 }, {
+    unique: true,
+    partialFilterExpression: { status: "waiting" },
+    name: "game_queue_one_waiting_entry_per_user"
+  });
+  gameQueueEntrySchema.index({ gameType: 1, status: 1, createdAt: 1, _id: 1 }, {
+    name: "game_queue_waiting_fifo"
+  });
+
+  const gameMoveSchema = new Schema({
+    _id: { type: String, required: true },
+    matchId: { type: String, ref: "GameMatch", required: true },
+    ply: { type: Number, required: true, min: 1 },
+    userId: { type: String, ref: "User", required: true },
+    color: { type: String, enum: ["r", "b"], required: true },
+    from: {
+      row: { type: Number, required: true, min: 0, max: 7 },
+      col: { type: Number, required: true, min: 0, max: 7 }
+    },
+    to: {
+      row: { type: Number, required: true, min: 0, max: 7 },
+      col: { type: Number, required: true, min: 0, max: 7 }
+    },
+    captured: new Schema({
+      row: { type: Number, min: 0, max: 7 },
+      col: { type: Number, min: 0, max: 7 }
+    }, { _id: false }),
+    promoted: { type: Boolean, required: true, default: false },
+    san: { type: String, default: "", maxlength: 24 },
+    uci: { type: String, default: "", maxlength: 8 },
+    promotion: { type: String, enum: [null, "q", "r", "b", "n"], default: null },
+    fenAfter: { type: String, default: null, maxlength: 120 },
+    positionKey: { type: String, default: "", maxlength: 140 },
+    createdAt: { type: Date, required: true, default: Date.now }
+  }, {
+    collection: "gameMoves",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  gameMoveSchema.index({ matchId: 1, ply: 1 }, {
+    unique: true,
+    name: "game_moves_match_ply_unique"
+  });
+  gameMoveSchema.index({ matchId: 1, createdAt: -1 }, {
+    name: "game_moves_match_created"
+  });
+  gameMoveSchema.index({ matchId: 1, positionKey: 1 }, {
+    name: "game_moves_position_repetition"
+  });
+
+  const activeGamePlayerSchema = new Schema({
+    _id: { type: String, ref: "User", required: true },
+    gameType: { type: String, required: true, enum: ["checkers", "chess"] },
+    matchId: { type: String, ref: "GameMatch", required: true },
+    createdAt: { type: Date, required: true, default: Date.now }
+  }, {
+    collection: "activeGamePlayers",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  activeGamePlayerSchema.index({ matchId: 1 }, {
+    name: "active_game_players_match"
+  });
+
+  const gamePlayerStatsSchema = new Schema({
+    _id: { type: String, required: true },
+    userId: { type: String, ref: "User", required: true },
+    gameType: { type: String, required: true, enum: ["checkers", "chess"] },
+    gamesPlayed: { type: Number, required: true, min: 0, default: 0 },
+    wins: { type: Number, required: true, min: 0, default: 0 },
+    losses: { type: Number, required: true, min: 0, default: 0 },
+    draws: { type: Number, required: true, min: 0, default: 0 },
+    updatedAt: { type: Date, required: true, default: Date.now }
+  }, {
+    collection: "gamePlayerStats",
+    strict: "throw",
+    versionKey: false,
+    autoIndex: false
+  });
+  gamePlayerStatsSchema.index({ gameType: 1, wins: -1, gamesPlayed: -1, userId: 1 }, {
+    name: "game_player_stats_leaderboard"
+  });
+  gamePlayerStatsSchema.index({ gameType: 1, userId: 1 }, {
+    unique: true,
+    name: "game_player_stats_user_unique"
+  });
+
   const bootstrapSchema = new Schema({
     _id: { type: String, enum: ["singleton"], required: true },
     userId: { type: String, ref: "User", required: true, unique: true },
@@ -387,6 +1025,31 @@ function createModels(connection) {
     CommunityReaction: connection.model("CommunityReaction", communityReactionSchema),
     CommunityReport: connection.model("CommunityReport", communityReportSchema),
     ModerationAction: connection.model("ModerationAction", moderationActionSchema),
+    SkillListing: connection.model("SkillListing", skillListingSchema),
+    SkillExchangeProposal: connection.model(
+      "SkillExchangeProposal",
+      skillExchangeProposalSchema
+    ),
+    SkillModerationAction: connection.model(
+      "SkillModerationAction",
+      skillModerationActionSchema
+    ),
+    Group: connection.model("Group", groupSchema),
+    GroupMembership: connection.model("GroupMembership", groupMembershipSchema),
+    GroupInvitation: connection.model("GroupInvitation", groupInvitationSchema),
+    GroupJoinRequest: connection.model("GroupJoinRequest", groupJoinRequestSchema),
+    GroupDiscussion: connection.model("GroupDiscussion", groupDiscussionSchema),
+    GroupReply: connection.model("GroupReply", groupReplySchema),
+    GroupModerationAction: connection.model(
+      "GroupModerationAction",
+      groupModerationActionSchema
+    ),
+    GameMatch: connection.model("GameMatch", gameMatchSchema),
+    GameChallenge: connection.model("GameChallenge", gameChallengeSchema),
+    GameQueueEntry: connection.model("GameQueueEntry", gameQueueEntrySchema),
+    GameMove: connection.model("GameMove", gameMoveSchema),
+    ActiveGamePlayer: connection.model("ActiveGamePlayer", activeGamePlayerSchema),
+    GamePlayerStats: connection.model("GamePlayerStats", gamePlayerStatsSchema),
     SystemRoleBootstrap: connection.model("SystemRoleBootstrap", bootstrapSchema)
   };
 }

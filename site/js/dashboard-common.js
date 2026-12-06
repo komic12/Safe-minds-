@@ -15,6 +15,10 @@ const state = {
   socket: null,
   typingTimer: null
 };
+let resolveDashboardReady;
+export const dashboardReady = new Promise(resolve => {
+  resolveDashboardReady = resolve;
+});
 let conversationLoadVersion = 0;
 let conversationSearchTimer;
 
@@ -458,7 +462,11 @@ function observeSocket() {
     loadConversations().catch(error => console.error("Could not refresh conversations.", error));
   });
   state.socket.on("notifications:changed", () => {
-    loadNotifications().catch(error => console.error("Could not refresh notifications.", error));
+    loadNotifications()
+      .catch(error => console.error("Could not refresh notifications.", error))
+      .finally(() => {
+        window.dispatchEvent(new CustomEvent("safe-minds-notifications-changed"));
+      });
   });
   state.socket.on("message:new", message => {
     if (message.conversationId !== state.selectedConversationId) {
@@ -545,12 +553,14 @@ function observeLogout() {
 
 export async function initializeDashboard({ user, role }) {
   state.user = user;
+  observeSocket();
+  resolveDashboardReady?.({ user, role, socket: state.socket });
+  resolveDashboardReady = null;
   await loadProfile();
   observeProfileForm();
   observeComposer();
   observeConversationSearch();
   observeLogout();
-  observeSocket();
 
   try {
     await Promise.all([loadInvitations(), loadConversations(), loadNotifications()]);

@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/search.css">
   <link rel="stylesheet" href="css/member-dashboard.css">
+  <link rel="stylesheet" href="css/skill-exchange.css">
+  <link rel="stylesheet" href="css/groups.css">
+  <link rel="stylesheet" href="css/checkers.css">
+  <link rel="stylesheet" href="css/chess.css">
 </head>
 <body class="member-dashboard">
   <div class="student-layout">
@@ -146,9 +150,251 @@
             </div>
           </section>
 
-          <section id="skills" class="view"><div class="coming-soon"><span>Coming next</span><h1>Skill Exchange</h1><p>Skill browsing and secure learning requests will be added in Phase 2 after the backend is completed.</p></div></section>
-          <section id="groups" class="view"><div class="coming-soon"><span>Coming next</span><h1>Groups</h1><p>Interest-based groups and moderated discussions will be added in Phase 3.</p></div></section>
-          <section id="games" class="view"><div class="coming-soon"><span>Coming next</span><h1>Games</h1><p>Checkers multiplayer will be implemented in a later phase with server-authoritative gameplay.</p></div></section>
+          <section id="skills" class="view">
+            <div class="skill-exchange" data-skill-exchange>
+              <div class="welcome">
+                <p class="view-eyebrow">Community learning</p>
+                <h1>Skill Exchange</h1>
+                <p>Discover skills, offer your knowledge or propose a skill swap with members and counsellors.</p>
+              </div>
+              <div class="skill-tabs" role="tablist" aria-label="Skill Exchange sections">
+                <button type="button" class="skill-tab active" role="tab" aria-selected="true" data-skill-tab="discover">Discover</button>
+                <button type="button" class="skill-tab" role="tab" aria-selected="false" data-skill-tab="mine">My listings</button>
+                <button type="button" class="skill-tab" role="tab" aria-selected="false" data-skill-tab="proposals">My proposals</button>
+              </div>
+
+              <div class="skill-panel active" data-skill-panel="discover">
+                <div class="skill-discovery-toolbar">
+                  <label class="skill-field">
+                    <span>Search</span>
+                    <input id="skillSearch" type="search" maxlength="80" placeholder="Search title, description or category">
+                  </label>
+                  <label class="skill-field">
+                    <span>Category</span>
+                    <input id="skillCategoryFilter" type="text" maxlength="80" placeholder="All categories">
+                  </label>
+                  <label class="skill-field">
+                    <span>Experience</span>
+                    <select id="skillExperienceFilter">
+                      <option value="">Any experience</option>
+                      <option value="beginner">Beginner</option>
+                      <option value="intermediate">Intermediate</option>
+                      <option value="advanced">Advanced</option>
+                      <option value="expert">Expert</option>
+                    </select>
+                  </label>
+                  <label class="skill-field">
+                    <span>Exchange method</span>
+                    <select id="skillMethodFilter">
+                      <option value="">Teaching or swapping</option>
+                      <option value="teaching">Teaching</option>
+                      <option value="skill_swap">Skill swapping</option>
+                      <option value="both">Teaching and swapping</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="skillDiscoveryMessage" class="skill-message" role="status" hidden></div>
+                <div id="skillDiscoveryResults" class="skill-card-grid" aria-live="polite">
+                  <div class="empty-state">Loading skill listings...</div>
+                </div>
+                <button id="skillDiscoveryMore" class="action light skill-load-more" type="button" hidden>Load more</button>
+              </div>
+
+              <div class="skill-panel" data-skill-panel="mine" hidden>
+                <div class="skill-section-toolbar">
+                  <div>
+                    <h2>My listings</h2>
+                    <p>New listings and edits are reviewed by an administrator before becoming available.</p>
+                  </div>
+                  <button id="skillCreateButton" class="action" type="button">Create listing</button>
+                </div>
+                <div id="skillMineMessage" class="skill-message" role="status" hidden></div>
+                <div id="skillMineResults" class="skill-card-grid" aria-live="polite">
+                  <div class="empty-state">Loading your listings...</div>
+                </div>
+              </div>
+
+              <div class="skill-panel" data-skill-panel="proposals" hidden>
+                <div class="skill-proposal-columns">
+                  <section>
+                    <h2>Incoming proposals</h2>
+                    <div id="skillIncomingResults" aria-live="polite"><div class="empty-state">Loading proposals...</div></div>
+                  </section>
+                  <section>
+                    <h2>Outgoing proposals</h2>
+                    <div id="skillOutgoingResults" aria-live="polite"><div class="empty-state">Loading proposals...</div></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section id="groups" class="view">
+            <div class="groups-workspace" data-groups>
+              <header class="groups-hero">
+                <div><p class="view-eyebrow">Shared interests</p><h1>Groups</h1><p>Find a community, join a conversation, or create a space for members.</p></div>
+                <button class="action" type="button" data-groups-create>Create a group</button>
+              </header>
+              <nav class="groups-tabs" role="tablist" aria-label="Groups sections">
+                <button class="groups-tab active" type="button" role="tab" aria-selected="true" data-groups-tab="discover">Discover</button>
+                <button class="groups-tab" type="button" role="tab" aria-selected="false" data-groups-tab="mine">My groups</button>
+                <button class="groups-tab" type="button" role="tab" aria-selected="false" data-groups-tab="activity">Invitations & requests</button>
+              </nav>
+              <div class="groups-message" data-groups-message role="status" hidden></div>
+              <section class="groups-panel" data-groups-panel="discover">
+                <form class="groups-filters" data-groups-search>
+                  <label><span>Search groups</span><input type="search" maxlength="80" name="q" placeholder="Name, description or category"></label>
+                  <label><span>Category</span><input type="search" maxlength="60" name="category" placeholder="All categories"></label>
+                  <button class="action" type="submit">Search</button>
+                  <button class="action light" type="button" data-groups-clear>Clear</button>
+                </form>
+                <div class="groups-card-grid" data-groups-discovery aria-live="polite"><div class="empty-state">Loading public groups...</div></div>
+                <button class="action light groups-more" type="button" data-groups-discovery-more hidden>Load more groups</button>
+              </section>
+              <section class="groups-panel" data-groups-panel="mine" hidden>
+                <div class="groups-section-heading"><div><h2>My groups</h2><p>Your active and archived groups.</p></div><button class="action" type="button" data-groups-create>Create a group</button></div>
+                <div class="groups-card-grid" data-groups-mine aria-live="polite"><div class="empty-state">Loading your groups...</div></div>
+              </section>
+              <section class="groups-panel" data-groups-panel="activity" hidden>
+                <div class="groups-activity-grid">
+                  <section class="groups-subpanel"><h2>Group invitations</h2><div data-groups-invitations aria-live="polite"><div class="empty-state">Loading invitations...</div></div></section>
+                  <section class="groups-subpanel"><h2>My join requests</h2><div data-groups-requests aria-live="polite"><div class="empty-state">Loading requests...</div></div></section>
+                </div>
+              </section>
+              <section class="groups-detail" data-groups-detail hidden aria-live="polite">
+                <div class="groups-detail-top"><button class="action light" type="button" data-groups-back>Back to groups</button><span data-groups-live-status role="status"></span></div>
+                <div data-groups-detail-info></div>
+                <div class="groups-detail-columns">
+                  <section class="groups-subpanel">
+                    <div class="groups-section-heading"><div><h2>Members</h2><p data-groups-member-summary></p></div></div>
+                    <div data-groups-members aria-live="polite"><div class="empty-state">Loading members...</div></div>
+                    <button class="action light groups-more" type="button" data-groups-members-more hidden>Load more members</button>
+                    <div class="groups-manager-area" data-groups-manager hidden>
+                      <h3>Pending join requests</h3><div data-groups-pending aria-live="polite"><div class="empty-state">No pending requests.</div></div>
+                      <h3>Banned members</h3><div data-groups-banned aria-live="polite"><div class="empty-state">No banned members.</div></div>
+                      <div class="groups-invite-box" data-groups-invite-box hidden>
+                        <h3>Invite a member</h3>
+                        <form data-groups-invite-search><label><span>Search members</span><input type="search" name="name" minlength="2" maxlength="80" autocomplete="off" placeholder="Enter at least two letters"></label><button class="action light" type="submit">Search members</button></form>
+                        <div data-groups-invite-results aria-live="polite"></div>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="groups-subpanel groups-discussions">
+                    <div class="groups-section-heading"><div><h2>Discussions</h2><p>Text-only posts and replies. Keep this space respectful.</p></div></div>
+                    <form class="groups-discussion-form" data-groups-discussion-form hidden><label><span>Start a discussion</span><textarea name="body" maxlength="4000" rows="3" required placeholder="Share a question or thought with the group"></textarea></label><button class="action" type="submit">Post discussion</button></form>
+                    <div data-groups-discussions aria-live="polite"><div class="empty-state">Loading discussions...</div></div>
+                    <button class="action light groups-more" type="button" data-groups-discussions-more hidden>Load older discussions</button>
+                  </section>
+                </div>
+              </section>
+              <dialog class="groups-dialog" data-groups-dialog aria-labelledby="groupsDialogTitle">
+                <div class="groups-dialog-heading"><h2 id="groupsDialogTitle" data-groups-dialog-title>Create a group</h2><button class="text-button" type="button" data-groups-close aria-label="Close dialog">Close</button></div>
+                <form class="groups-form" data-groups-form>
+                  <label><span>Group name</span><input name="name" minlength="3" maxlength="80" required></label>
+                  <label><span>Description</span><textarea name="description" minlength="1" maxlength="1500" rows="3" required></textarea></label>
+                  <label><span>Category</span><input name="category" minlength="2" maxlength="60" required></label>
+                  <label><span>Group rules <small>(optional)</small></span><textarea name="rules" maxlength="2000" rows="3"></textarea></label>
+                  <div class="groups-form-grid">
+                    <label><span>Visibility</span><select name="visibility" required><option value="public">Public</option><option value="private">Private</option></select></label>
+                    <label><span>Joining policy</span><select name="joinPolicy" required><option value="open">Open to join</option><option value="approval">Approval required</option></select></label>
+                  </div>
+                  <p class="groups-form-hint" data-groups-policy-hint>Private groups do not appear in discovery and require approval or an invitation.</p>
+                  <div class="groups-dialog-error" data-groups-form-error role="alert" hidden></div>
+                  <div class="groups-dialog-actions"><button class="action light" type="button" data-groups-close>Cancel</button><button class="action" type="submit">Create group</button></div>
+                </form>
+              </dialog>
+              <dialog class="groups-dialog" data-groups-content-dialog aria-labelledby="groupsContentTitle">
+                <div class="groups-dialog-heading"><h2 id="groupsContentTitle" data-groups-content-title>Edit content</h2><button class="text-button" type="button" data-groups-content-close aria-label="Close dialog">Close</button></div>
+                <form class="groups-form" data-groups-content-form><label><span>Text</span><textarea name="body" maxlength="4000" rows="5" required></textarea></label><div class="groups-dialog-error" data-groups-content-error role="alert" hidden></div><div class="groups-dialog-actions"><button class="action light" type="button" data-groups-content-close>Cancel</button><button class="action" type="submit">Save changes</button></div></form>
+              </dialog>
+            </div>
+          </section>
+          <section id="games" class="view">
+            <nav class="games-switcher" aria-label="Choose a game">
+              <button type="button" class="active" data-games-tab="checkers" aria-selected="true">Checkers</button>
+              <button type="button" data-games-tab="chess" aria-selected="false">Chess</button>
+            </nav>
+            <div class="games-panel" data-games-panel="checkers">
+            <div class="checkers-workspace" data-checkers>
+              <header class="checkers-hero">
+                <div><p class="view-eyebrow">Play together</p><h1>Checkers</h1><p>Challenge another member or find an opponent. Every move is validated and saved by the server.</p></div>
+                <span class="checkers-connection" data-checkers-connection role="status">Connecting...</span>
+              </header>
+              <div class="checkers-message" data-checkers-message role="status" hidden></div>
+              <section class="checkers-lobby" data-checkers-lobby>
+                <div class="checkers-lobby-actions">
+                  <div><h2>Find a game</h2><p>Join the queue for a random available opponent.</p></div>
+                  <button class="action" type="button" data-checkers-matchmake>Find an opponent</button>
+                </div>
+                <div class="checkers-queue" data-checkers-queue hidden></div>
+                <section class="checkers-panel"><h2>Active matches</h2><div class="checkers-list" data-checkers-active aria-live="polite"><div class="empty-state">Loading active matches...</div></div></section>
+                <section class="checkers-panel">
+                  <h2>Challenge a member</h2>
+                  <form class="checkers-search" data-checkers-search>
+                    <label class="sr-only" for="checkersMemberSearch">Search members to challenge</label>
+                    <input class="field-input" id="checkersMemberSearch" name="name" type="search" minlength="2" maxlength="80" placeholder="Search by display name">
+                    <button class="action light" type="submit">Search</button>
+                  </form>
+                  <div class="checkers-results" data-checkers-search-results aria-live="polite"><div class="empty-state">Search for a member to send a challenge.</div></div>
+                </section>
+                <div class="checkers-two-columns">
+                  <section class="checkers-panel"><h2>Incoming challenges</h2><div class="checkers-list" data-checkers-incoming aria-live="polite"><div class="empty-state">Loading challenges...</div></div></section>
+                  <section class="checkers-panel"><h2>Sent challenges</h2><div class="checkers-list" data-checkers-outgoing aria-live="polite"><div class="empty-state">Loading challenges...</div></div></section>
+                </div>
+                <section class="checkers-panel"><h2>Recent matches</h2><div class="checkers-list" data-checkers-history aria-live="polite"><div class="empty-state">Loading match history...</div></div></section>
+              </section>
+              <section class="checkers-match" data-checkers-match hidden>
+                <div class="checkers-match-heading">
+                  <button class="action light" type="button" data-checkers-back>Back to Games</button>
+                  <div class="checkers-match-status" data-checkers-turn>Loading match...</div>
+                  <div class="checkers-timer" data-checkers-timer>00:00</div>
+                </div>
+                <div class="checkers-player-row" data-checkers-players></div>
+                <div class="checkers-game-layout">
+                  <div class="checkers-board-wrap">
+                    <div class="checkers-board" data-checkers-board role="grid" aria-label="Checkers board"></div>
+                    <div class="checkers-actions">
+                      <button class="action light" type="button" data-checkers-resign hidden>Resign</button>
+                      <button class="action" type="button" data-checkers-rematch hidden>Request rematch</button>
+                    </div>
+                  </div>
+                  <aside class="checkers-panel checkers-history-panel"><h2>Move history</h2><ol class="checkers-move-history" data-checkers-moves><li class="empty-state">No moves yet.</li></ol></aside>
+                </div>
+              </section>
+            </div>
+            </div>
+            <div class="games-panel" data-games-panel="chess" hidden>
+              <div class="chess-workspace" data-chess>
+                <header class="chess-hero">
+                  <div><p class="view-eyebrow">Play together</p><h1>Chess</h1><p>Play standard chess with server-validated moves, persistent match history and live updates.</p></div>
+                  <span class="chess-connection" data-chess-connection role="status">Connecting...</span>
+                </header>
+                <div class="chess-message" data-chess-message role="status" hidden></div>
+                <section class="chess-lobby" data-chess-lobby>
+                  <div class="chess-lobby-actions"><div><h2>Find a game</h2><p>Join the Chess queue for a random available opponent.</p></div><button class="action" type="button" data-chess-matchmake>Find an opponent</button></div>
+                  <div class="chess-queue" data-chess-queue hidden></div>
+                  <section class="chess-panel"><h2>Active matches</h2><div data-chess-active aria-live="polite"><div class="empty-state">Loading active matches...</div></div></section>
+                  <section class="chess-panel"><h2>Challenge a member</h2><form class="chess-search" data-chess-search><label class="sr-only" for="chessMemberSearch">Search members to challenge</label><input class="field-input" id="chessMemberSearch" name="name" type="search" minlength="2" maxlength="80" placeholder="Search by display name"><button class="action light" type="submit">Search</button></form><div data-chess-search-results aria-live="polite"><div class="empty-state">Search for a member to send a challenge.</div></div></section>
+                  <div class="chess-two-columns">
+                    <section class="chess-panel"><h2>Incoming challenges</h2><div data-chess-incoming aria-live="polite"><div class="empty-state">Loading challenges...</div></div></section>
+                    <section class="chess-panel"><h2>Sent challenges</h2><div data-chess-outgoing aria-live="polite"><div class="empty-state">Loading challenges...</div></div></section>
+                  </div>
+                  <section class="chess-panel"><h2>Recent matches</h2><div data-chess-history aria-live="polite"><div class="empty-state">Loading match history...</div></div></section>
+                  <section class="chess-panel"><h2>Chess leaderboard</h2><div data-chess-leaderboard aria-live="polite"><div class="empty-state">Loading leaderboard...</div></div></section>
+                </section>
+                <section class="chess-match" data-chess-match hidden>
+                  <div class="chess-match-heading"><button class="action light" type="button" data-chess-back>Back to Games</button><div class="chess-match-status" data-chess-turn>Loading match...</div><div class="chess-timer" data-chess-timer>00:00</div></div>
+                  <div class="chess-player-row" data-chess-players></div>
+                  <div class="chess-game-layout">
+                    <div class="chess-board-wrap"><div class="chess-board" data-chess-board role="grid" aria-label="Chess board"></div><div class="chess-actions">
+                      <button class="action light" type="button" data-chess-draw-claim hidden>Claim draw</button><button class="action light" type="button" data-chess-draw-offer hidden>Offer a draw</button><button class="action light" type="button" data-chess-draw-accept hidden>Accept draw</button><button class="action light" type="button" data-chess-draw-decline hidden>Decline draw</button><button class="action light" type="button" data-chess-draw-cancel hidden>Cancel offer</button><button class="action light" type="button" data-chess-resign hidden>Resign</button><button class="action" type="button" data-chess-rematch hidden>Request rematch</button>
+                    </div></div>
+                    <aside class="chess-panel chess-history-panel"><h2>Move history</h2><ol data-chess-moves class="chess-move-history"><li class="empty-state">No moves yet.</li></ol><button class="action light" type="button" data-chess-moves-more hidden>Load earlier moves</button></aside>
+                  </div>
+                </section>
+                <dialog class="chess-promotion-dialog" data-chess-promotion aria-labelledby="chessPromotionTitle"><h2 id="chessPromotionTitle">Promote pawn</h2><p>Choose the piece for your pawn.</p><div data-chess-promotion-options></div><button class="action light" type="button" data-chess-promotion-cancel>Cancel</button></dialog>
+              </div>
+            </div>
+          </section>
         </div>
 
         <aside class="right-sidebar">
@@ -164,10 +410,18 @@
       <button type="button" data-view="counsellors">◉<span>Discover</span></button>
       <button type="button" data-view="chat">◫<span>Messages</span></button>
       <button type="button" data-view="peerpal">AI<span>PeerPal</span></button>
+      <button type="button" data-view="skills">↗<span>Skills</span></button>
+      <button type="button" data-view="groups">G<span>Groups</span></button>
       <button type="button" data-view="profile">P<span>Profile</span></button>
+      <button type="button" data-view="games">◆<span>Games</span></button>
     </nav>
   </div>
   <script type="module" src="js/student-dashboard.js"></script>
   <script type="module" src="js/global-search.js"></script>
+  <script type="module" src="js/skill-exchange.js"></script>
+  <script type="module" src="js/groups.js"></script>
+  <script type="module" src="js/checkers.js"></script>
+  <script type="module" src="js/chess.js"></script>
+  <script type="module" src="js/games.js"></script>
 </body>
 </html>
