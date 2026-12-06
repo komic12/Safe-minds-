@@ -337,7 +337,7 @@ function renderPost(post, featured = false) {
 
   const share = createButton("Share");
   share.addEventListener("click", async () => {
-    const url = new URL("community.html", window.location.href);
+    const url = new URL("/community", window.location.href);
     url.searchParams.set("post", post.id);
     try {
       if (navigator.share) {
@@ -439,7 +439,7 @@ function renderCommunitySearchResults({ append = false } = {}) {
     preview.textContent = post.preview;
     copy.append(author, preview);
     const link = document.createElement("a");
-    link.href = `community.html?post=${encodeURIComponent(post.id)}`;
+    link.href = `/community?post=${encodeURIComponent(post.id)}`;
     link.textContent = "View post";
     row.append(copy, link);
     postGroup?.appendChild(row);
@@ -627,7 +627,7 @@ async function initialize() {
     try {
       await signOut();
     } finally {
-      window.location.replace("login.html");
+      window.location.replace("/login");
     }
   });
   if (!user.emailVerified) {
@@ -639,12 +639,12 @@ async function initialize() {
   document.querySelector(".community-feed-section").hidden = false;
 
   const dashboardPath = {
-    student: "dashboard.html",
-    counsellor: "counsellor-dashboard.html",
-    admin: "admin-dashboard.html"
+    student: "/dashboard",
+    counsellor: "/counsellor-dashboard",
+    admin: "/admin-dashboard"
   }[user.role];
   if (dashboardPath) {
-    document.querySelector('a[href="dashboard.html"]').href = dashboardPath;
+    document.querySelector('a[href="/dashboard"]').href = dashboardPath;
   }
 
   document.getElementById("postBody").addEventListener("input", event => {
@@ -742,7 +742,7 @@ async function initialize() {
 initialize().catch(error => {
   document.documentElement.style.visibility = "visible";
   if (error.status === 401) {
-    window.location.replace("login.html");
+    window.location.replace("/login");
     return;
   }
   showNotice(getSafeErrorMessage(error), true);

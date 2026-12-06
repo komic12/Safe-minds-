@@ -61,6 +61,9 @@ the new schema; it does not copy Firebase records.
 
 [`render.yaml`](render.yaml) defines a Node 24.19.0 web service with
 `npm ci`, `npm start`, and `/api/health`; it does not provision a database.
+The Express service serves site pages at clean paths such as `/about` and
+permanently redirects their legacy `.html` URLs while keeping static assets
+available at their existing paths.
 Create a MongoDB Atlas cluster separately, set its `MONGODB_URI` as a secret
 on Render, set `MONGODB_DB_NAME`, `PUBLIC_APP_URL`, `CORS_ORIGINS`, and SMTP
 environment values, then run `npm run db:migrate` against that database.

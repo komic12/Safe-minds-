@@ -415,7 +415,7 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   try {
     await signOut();
   } finally {
-    window.location.replace("login.html");
+    window.location.replace("/login");
   }
 });
 

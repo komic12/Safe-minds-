@@ -33,9 +33,9 @@ function switchForm(mode) {
 
 function redirectForRole(role) {
   const destinations = {
-    student: "dashboard.html",
-    counsellor: "counsellor-dashboard.html",
-    admin: "admin-dashboard.html"
+    student: "/dashboard",
+    counsellor: "/counsellor-dashboard",
+    admin: "/admin-dashboard"
   };
   const destination = destinations[role];
   if (!destination) throw new Error("Your account does not have an approved Safer Minds role.");

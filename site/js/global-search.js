@@ -70,7 +70,7 @@ function renderSearchResults(container, results, query, pagination, categoryFilt
         copy.appendChild(createElement("strong", "", item.author.displayName));
         copy.appendChild(createElement("p", "", item.preview));
         const link = createElement("a", "", "View post");
-        link.href = `community.html?post=${encodeURIComponent(item.id)}`;
+        link.href = `/community?post=${encodeURIComponent(item.id)}`;
         row.append(copy, link);
       }
       group.appendChild(row);

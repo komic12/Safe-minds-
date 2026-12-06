@@ -3,9 +3,9 @@
 document.documentElement.style.visibility = "hidden";
 
 const dashboardPages = {
-  student: "dashboard.html",
-  counsellor: "counsellor-dashboard.html",
-  admin: "admin-dashboard.html"
+  student: "/dashboard",
+  counsellor: "/counsellor-dashboard",
+  admin: "/admin-dashboard"
 };
 
 function redirect(destination) {
@@ -15,12 +15,12 @@ function redirect(destination) {
 
 export async function requireAuthRole(expectedRole = null) {
   try {
-    const page = window.location.pathname.split("/").pop();
+    const page = window.location.pathname.replace(/\/+$/, "") || "/";
 
     const roleForPage = {
-      "dashboard.html": "student",
-      "counsellor-dashboard.html": "counsellor",
-      "admin-dashboard.html": "admin"
+      "/dashboard": "student",
+      "/counsellor-dashboard": "counsellor",
+      "/admin-dashboard": "admin"
     }[page];
 
     const requiredRole = expectedRole || roleForPage;
@@ -36,7 +36,7 @@ export async function requireAuthRole(expectedRole = null) {
 
       if (destination) return redirect(destination);
 
-      return redirect("login.html?error=role-not-authorized");
+      return redirect("/login?error=role-not-authorized");
     }
 
     document.documentElement.style.visibility = "visible";
@@ -51,8 +51,8 @@ export async function requireAuthRole(expectedRole = null) {
     console.error("Authentication error:", error);
 
     const query = error instanceof ApiError && error.status < 500
-      ? "login.html"
-      : "login.html?error=service-unavailable";
+      ? "/login"
+      : "/login?error=service-unavailable";
 
     return redirect(query);
   }

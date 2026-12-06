@@ -102,7 +102,7 @@ async function loadDashboardFeed({ append = false } = {}) {
       const actions = document.createElement("div");
       actions.className = "dashboard-post-actions";
       const fullFeed = document.createElement("a");
-      fullFeed.href = `community.html#post-${encodeURIComponent(post.id)}`;
+      fullFeed.href = `/community#post-${encodeURIComponent(post.id)}`;
       fullFeed.textContent = "View comments and reactions";
       actions.appendChild(fullFeed);
       card.append(header, body, actions);

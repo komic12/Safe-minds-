@@ -539,10 +539,10 @@ function observeSocket() {
   });
   state.socket.on("auth:role-changed", () => {
     state.socket.disconnect();
-    window.location.replace("login.html");
+    window.location.replace("/login");
   });
   state.socket.on("disconnect", reason => {
-    if (reason === "io server disconnect") window.location.replace("login.html");
+    if (reason === "io server disconnect") window.location.replace("/login");
   });
   state.socket.on("connect_error", () => {
     console.warn("Live chat is unavailable; messages can still be sent.");
@@ -633,7 +633,7 @@ function observeLogout() {
     try {
       await signOut();
       state.socket?.disconnect();
-      window.location.replace("login.html");
+      window.location.replace("/login");
     } catch (error) {
       state.logoutInProgress = false;
       button.disabled = false;

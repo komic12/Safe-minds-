@@ -34,7 +34,7 @@ if (token) {
 
 resendButton.addEventListener("click", async () => {
   if (resendButton.textContent === "Continue to sign in") {
-    window.location.href = "login.html";
+    window.location.href = "/login";
     return;
   }
   const email = emailField.value.trim();

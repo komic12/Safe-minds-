@@ -99,6 +99,8 @@ export async function getCurrentUser() {
 
 export async function signOut() {
   await apiRequest("/auth/logout", { method: "POST" });
+  csrfToken = undefined;
+  csrfTokenPromise = undefined;
 }
 
 export function getSafeErrorMessage(error) {

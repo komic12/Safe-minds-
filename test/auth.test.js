@@ -36,6 +36,10 @@ test("registration creates a student, verifies email and supports login", async 
   assert.equal(registration.body.user.role, "student");
   assert.equal(registration.body.user.emailVerified, false);
   assert.equal(context.mail.verification.length, 1);
+  assert.equal(
+    new URL(context.mail.verification[0].link).pathname,
+    "/verify-email"
+  );
 
   const firstToken = new URL(context.mail.verification[0].link).searchParams.get("token");
   const resend = await agent.post("/api/auth/verification/resend")
@@ -76,6 +80,10 @@ test("password reset revokes sessions and logout ends the new session", async t 
     .set("X-CSRF-Token", csrf.body.csrfToken)
     .send({ email: user.email });
   assert.equal(firstReset.status, 200);
+  assert.equal(
+    new URL(context.mail.passwordReset[0].link).pathname,
+    "/forgot-password"
+  );
   const staleToken = new URL(context.mail.passwordReset[0].link).searchParams.get("token");
   await agent.post("/api/auth/password-reset/request")
     .set("X-CSRF-Token", csrf.body.csrfToken)
@@ -105,6 +113,11 @@ test("password reset revokes sessions and logout ends the new session", async t 
     .send({});
   assert.equal(logout.status, 204);
   assert.equal((await agent.get("/api/auth/me")).status, 401);
+  const refreshAfterLogout = await agent.post("/api/auth/refresh")
+    .set("X-CSRF-Token", csrf.body.csrfToken)
+    .send({});
+  assert.equal(refreshAfterLogout.status, 401);
+  assert.equal((await agent.get("/api/conversations")).status, 401);
 });
 
 test("registration rejects passwords over bcrypt's byte limit", async t => {

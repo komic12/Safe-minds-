@@ -1,4 +1,5 @@
 
+const fs = require("node:fs");
 const path = require("node:path");
 const express = require("express");
 const helmet = require("helmet");
@@ -38,6 +39,24 @@ function createApp({ env, database, mailer }) {
 
   const app = express();
   const allowedOrigins = new Set(env.CORS_ORIGINS);
+  const siteDirectory = path.resolve(__dirname, "..", "site");
+  const cleanPageFiles = new Map();
+  const legacyPageRoutes = new Map();
+
+  for (const entry of fs.readdirSync(siteDirectory, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+    const pageName = entry.name.slice(0, -".html".length);
+    const cleanPath = pageName === "index" ? "/" : `/${pageName}`;
+    cleanPageFiles.set(cleanPath, path.join(siteDirectory, entry.name));
+    legacyPageRoutes.set(`/${entry.name}`, cleanPath);
+  }
+
+  function withQuery(request, destination) {
+    const queryIndex = request.originalUrl.indexOf("?");
+    return queryIndex === -1
+      ? destination
+      : `${destination}${request.originalUrl.slice(queryIndex)}`;
+  }
 
   app.disable("x-powered-by");
   app.set("trust proxy", env.NODE_ENV === "production" ? 1 : false);
@@ -489,7 +508,14 @@ function createApp({ env, database, mailer }) {
     );
   });
 
-  app.use(express.static(path.join(__dirname, "..", "site"), {
+  app.use((request, response, next) => {
+    if (request.method !== "GET" && request.method !== "HEAD") return next();
+    const destination = legacyPageRoutes.get(request.path);
+    if (!destination) return next();
+    response.redirect(301, withQuery(request, destination));
+  });
+
+  app.use(express.static(siteDirectory, {
     index: "index.html",
     fallthrough: true,
     setHeaders(response) {
@@ -498,12 +524,31 @@ function createApp({ env, database, mailer }) {
   }));
 
   app.use((request, response, next) => {
-    if (
-      request.method === "GET" &&
-      !path.extname(request.path)
-    ) {
+    if (request.method !== "GET" && request.method !== "HEAD") return next();
+
+    const normalizedPath = request.path === "/"
+      ? "/"
+      : request.path.replace(/\/+$/, "");
+    if (normalizedPath === "/index") {
+      response.redirect(301, withQuery(request, "/"));
+      return;
+    }
+
+    const pageFile = cleanPageFiles.get(normalizedPath);
+    if (pageFile) {
+      if (normalizedPath !== request.path) {
+        response.redirect(301, withQuery(request, normalizedPath));
+        return;
+      }
+      response.sendFile(pageFile, error => {
+        if (error) next(error);
+      });
+      return;
+    }
+
+    if (!path.extname(request.path)) {
       response.sendFile(
-        path.join(__dirname, "..", "site", "index.html"),
+        path.join(siteDirectory, "index.html"),
         error => {
           if (error) next(error);
         }

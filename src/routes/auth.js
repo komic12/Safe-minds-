@@ -215,7 +215,7 @@ function createAuthRouter({ database, env, mailer }) {
         );
       }
 
-      const link = new URL("/verify-email.html", env.PUBLIC_APP_URL);
+      const link = new URL("/verify-email", env.PUBLIC_APP_URL);
       link.searchParams.set("token", actionToken);
       try {
         await mailer.sendVerification(email, link.toString());
@@ -557,7 +557,7 @@ function createAuthRouter({ database, env, mailer }) {
           token,
           expiresAt: new Date(Date.now() + env.VERIFY_TOKEN_MINUTES * 60000)
         });
-        const link = new URL("/verify-email.html", env.PUBLIC_APP_URL);
+        const link = new URL("/verify-email", env.PUBLIC_APP_URL);
         link.searchParams.set("token", token);
         await mailer.sendVerification(email, link.toString());
       }
@@ -586,7 +586,7 @@ function createAuthRouter({ database, env, mailer }) {
           token,
           expiresAt: new Date(Date.now() + env.RESET_TOKEN_MINUTES * 60000)
         });
-        const link = new URL("/forgot-password.html", env.PUBLIC_APP_URL);
+        const link = new URL("/forgot-password", env.PUBLIC_APP_URL);
         link.searchParams.set("token", token);
         await mailer.sendPasswordReset(email, link.toString());
       }
