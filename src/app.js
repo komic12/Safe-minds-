@@ -16,6 +16,7 @@ const { createAdminRouter } = require("./routes/admin");
 const { createBootstrapAdminRouter } = require("./routes/bootstrap-admin");
 const { createCommunityRouter } = require("./routes/community");
 const { createSearchRouter } = require("./routes/search");
+const { createPeerPalRouter } = require("./routes/peerpal");
 const { createMailer } = require("./services/mailer");
 const { requireCsrf } = require("./middleware/csrf");
 const { createAuthMiddleware } = require("./middleware/auth");
@@ -155,6 +156,18 @@ function createApp({ env, database, mailer }) {
       }
     }
   });
+  const peerPalLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: "rate_limited",
+        message: "Too many PeerPal requests. Please wait before trying again."
+      }
+    }
+  });
 
   app.use("/api/auth", authLimiter);
   app.use("/api/admin", sensitiveActionLimiter);
@@ -163,6 +176,7 @@ function createApp({ env, database, mailer }) {
   app.use("/api/notifications", conversationLimiter);
   app.use("/api/community", communityLimiter);
   app.use("/api/search", searchLimiter);
+  app.use("/api/peerpal", peerPalLimiter);
   app.use("/api/users/search", searchLimiter);
   app.use("/api/conversations/search", searchLimiter);
   app.use("/api/community/search", searchLimiter);
@@ -223,6 +237,12 @@ function createApp({ env, database, mailer }) {
     auth.requireAuth,
     auth.requireEmailVerified,
     createCommunityRouter({ database })
+  );
+  app.use(
+    "/api/peerpal",
+    auth.requireAuth,
+    auth.requireEmailVerified,
+    createPeerPalRouter({ env })
   );
 
   app.use(

@@ -1,346 +1,315 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Safer Minds | Your Wellbeing Matters</title>
-
-<style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  color: #18324b;
-  background: #f5f8fa;
-}
-
-nav {
-  height: 75px;
-  background: white;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 7%;
-  border-bottom: 1px solid #e7edf1;
-}
-
-.logo {
-  font-size: 24px;
-  font-weight: bold;
-  color: #102a43;
-}
-
-.logo span { color: #0b9b98; }
-
-.nav-links {
-  display: flex;
-  gap: 25px;
-  align-items: center;
-}
-
-.nav-links a {
-  text-decoration: none;
-  color: #526b7e;
-  font-size: 14px;
-}
-
-.nav-button {
-  background: #087e83;
-  color: white !important;
-  padding: 12px 19px;
-  border-radius: 8px;
-}
-
-.hero {
-  text-align: center;
-  padding: 85px 20px 45px;
-  max-width: 850px;
-  margin: auto;
-}
-
-.eyebrow {
-  color: #087e83;
-  background: #e4f5f3;
-  display: inline-block;
-  padding: 8px 14px;
-  border-radius: 30px;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
-
-.hero h1 {
-  font-size: 48px;
-  line-height: 1.15;
-  margin: 23px 0 17px;
-  color: #102a43;
-}
-
-.hero h1 span { color: #087e83; }
-
-.hero p {
-  color: #718494;
-  font-size: 17px;
-  line-height: 1.8;
-  max-width: 650px;
-  margin: auto;
-}
-
-.portal-section {
-  max-width: 1050px;
-  margin: 20px auto 85px;
-  padding: 0 22px;
-}
-
-.section-heading {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.section-heading h2 {
-  font-size: 25px;
-  margin-bottom: 10px;
-}
-
-.section-heading p {
-  color: #718494;
-  font-size: 14px;
-}
-
-.portal-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 25px;
-}
-
-.portal-card {
-  background: white;
-  border: 1px solid #e3ebef;
-  border-radius: 16px;
-  padding: 32px;
-  text-decoration: none;
-  color: inherit;
-  transition: .2s ease;
-  box-shadow: 0 8px 25px #18324b08;
-}
-
-.portal-card:hover {
-  transform: translateY(-5px);
-  border-color: #72c9c2;
-  box-shadow: 0 14px 35px #18324b12;
-}
-
-.portal-icon {
-  width: 55px;
-  height: 55px;
-  border-radius: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 27px;
-  background: #e5f5f3;
-  margin-bottom: 23px;
-}
-
-.counsellor .portal-icon {
-  background: #edf0fa;
-}
-
-.portal-card h3 {
-  font-size: 22px;
-  margin: 0 0 12px;
-}
-
-.portal-card p {
-  color: #718494;
-  line-height: 1.7;
-  font-size: 14px;
-  min-height: 70px;
-}
-
-.portal-features {
-  list-style: none;
-  padding: 0;
-  margin: 20px 0 25px;
-}
-
-.portal-features li {
-  font-size: 13px;
-  color: #526b7e;
-  margin: 12px 0;
-}
-
-.portal-features li::before {
-  content: "✓";
-  color: #087e83;
-  font-weight: bold;
-  margin-right: 10px;
-}
-
-.portal-action {
-  display: inline-block;
-  background: #087e83;
-  color: white;
-  padding: 13px 19px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.counsellor .portal-action {
-  background: #344c82;
-}
-
-.support-strip {
-  max-width: 1050px;
-  margin: 0 auto 75px;
-  background: #102a43;
-  color: white;
-  border-radius: 15px;
-  padding: 35px;
-  text-align: center;
-}
-
-.support-strip h2 { margin-top: 0; }
-
-.support-strip p {
-  color: #c0d2df;
-  line-height: 1.7;
-  font-size: 14px;
-}
-
-footer {
-  background: #102a43;
-  color: #c0d2df;
-  padding: 28px 7%;
-  text-align: center;
-  font-size: 13px;
-}
-
-@media(max-width: 700px) {
-  nav { padding: 0 18px; }
-  .nav-links { gap: 12px; }
-  .nav-links a:not(.nav-button) { display: none; }
-  .hero { padding: 65px 20px 35px; }
-  .hero h1 { font-size: 35px; }
-  .hero p { font-size: 15px; }
-  .portal-grid { grid-template-columns: 1fr; }
-  .portal-card { padding: 25px; }
-  .support-strip { margin: 0 15px 55px; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Safe Minds is a welcoming community for meaningful connections, supportive conversations and wellbeing resources.">
+  <title>Safe Minds | Connect. Support. Belong. Grow.</title>
+  <link rel="stylesheet" href="css/landing.css">
 </head>
-
 <body>
+  <header class="site-header" id="top">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a class="brand" href="index.html" aria-label="Safe Minds home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" role="img">
+            <path d="M20 7.5c-7.2 0-12 4.6-12 11.1 0 7.8 7.5 12.5 12 14.9 4.5-2.4 12-7.1 12-14.9 0-6.5-4.8-11.1-12-11.1Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M20 13v14M13 20h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>Safe <strong>Minds</strong></span>
+      </a>
 
-<nav>
-  <div class="logo">Safer <span>Minds</span></div>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Open navigation">
+        <span></span><span></span><span></span>
+      </button>
 
-  <div class="nav-links">
-    <a href="#portals">Our Portals</a>
-    <a href="about.html">About</a>
-    <a href="contact.html">Contact</a>
-    <a href="login.html" class="nav-button">Sign In</a>
-  </div>
-</nav>
+      <div class="nav-menu" id="navMenu">
+        <a class="nav-link active" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="programs.html">Programs</a>
+        <a class="nav-link" href="community.html">Community</a>
+        <a class="nav-link" href="safety.html">Safety</a>
+        <a class="nav-link" href="contact.html">Contact</a>
+        <a class="button button-outline nav-login" href="login.html">Login</a>
+        <a class="button button-primary nav-start" href="login.html">Get Started</a>
+      </div>
+    </nav>
+  </header>
 
-<section class="hero">
-  <div class="eyebrow">STUDENT WELLBEING PLATFORM</div>
+  <main>
+    <section class="hero">
+      <div class="hero-glow hero-glow-left" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-right" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            A COMMUNITY THAT CARES
+          </div>
+          <h1>Your Journey to Better Wellbeing <span>Starts Here.</span></h1>
+          <p class="hero-lead">Safe Minds brings people together through meaningful connections, supportive conversations and access to helpful wellbeing resources. You don't have to navigate life's challenges alone.</p>
+          <div class="hero-actions">
+            <a class="button button-primary button-large" href="login.html">Get Started
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="button button-secondary button-large" href="community.html">Explore Our Community</a>
+          </div>
+          <p class="hero-reassurance">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.2v4.7c0 4-2.5 6.7-6 8.1-3.5-1.4-6-4.1-6-8.1V4.7l6-2.2Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            A welcoming space to connect, share and grow.
+          </p>
+        </div>
 
-  <h1>Your wellbeing matters.<br>
-    <span>We are here for you.</span>
-  </h1>
+        <div class="hero-visual" aria-label="Community wellbeing illustration">
+          <div class="visual-orbit orbit-one" aria-hidden="true"></div>
+          <div class="visual-orbit orbit-two" aria-hidden="true"></div>
+          <div class="connection-card connection-card-main">
+            <span class="avatar avatar-purple">A</span>
+            <div><strong>Community</strong><small>Share and support</small></div>
+            <span class="status-dot" aria-hidden="true"></span>
+          </div>
+          <div class="connection-card connection-card-chat">
+            <span class="mini-icon">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v9H9l-4 3v-3H3v-9Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </span>
+            <div><strong>Meaningful conversations</strong><small>Listen. Respond. Grow.</small></div>
+          </div>
+          <div class="connection-card connection-card-wellbeing">
+            <span class="mini-icon">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17S3.5 13.2 3.5 8.2A3.7 3.7 0 0 1 10 6.1a3.7 3.7 0 0 1 6.5 2.1C16.5 13.2 10 17 10 17Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </span>
+            <div><strong>Wellbeing tools</strong><small>Small steps, lasting growth</small></div>
+          </div>
+          <div class="people-cluster" aria-hidden="true">
+            <span class="cluster-avatar one">SM</span>
+            <span class="cluster-avatar two">J</span>
+            <span class="cluster-avatar three">R</span>
+            <span class="cluster-center">
+              <svg viewBox="0 0 32 32"><path d="M16 6.5c-5 0-8.3 3.2-8.3 7.7 0 5.4 5.2 8.7 8.3 10.3 3.1-1.6 8.3-4.9 8.3-10.3 0-4.5-3.3-7.7-8.3-7.7Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11v7M12.5 14.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <p>
-    Safer Minds provides a supportive digital environment
-    where students can care for their mental wellbeing and
-    connect with counsellors who are ready to support them.
-  </p>
-</section>
+    <section class="values-strip" aria-label="Safe Minds values">
+      <div class="container values-grid">
+        <article class="value-item">
+          <span class="value-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.5-8-10.5V5l8-3 8 3v5.5C20 16.5 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12l2.2 2.2 4.8-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div><h2>Safe Connections</h2><p>Permission-based private conversations</p></div>
+        </article>
+        <article class="value-item">
+          <span class="value-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="16" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2.5 19c.6-3.4 2.4-5 5.5-5s4.9 1.6 5.5 5M10.5 19c.6-3.4 2.4-5 5.5-5s4.9 1.6 5.5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <div><h2>Supportive Community</h2><p>Encouragement through shared experiences</p></div>
+        </article>
+        <article class="value-item">
+          <span class="value-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V11M10 18V7M16 18v-4M22 18V3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 21h19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <div><h2>Personal Growth</h2><p>Tools and resources for daily wellbeing</p></div>
+        </article>
+        <article class="value-item">
+          <span class="value-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <div><h2>Respect and Privacy</h2><p>Responsible, protected communication</p></div>
+        </article>
+      </div>
+    </section>
 
-<section class="portal-section" id="portals">
+    <section class="section about-section" id="about">
+      <div class="container about-grid">
+        <div class="about-visual" aria-label="Safe Minds community illustration">
+          <div class="about-pattern" aria-hidden="true"></div>
+          <div class="about-card about-card-large">
+            <span class="about-icon">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S5 21.2 5 13.5A6.5 6.5 0 0 1 16 10a6.5 6.5 0 0 1 11 3.5C27 21.2 16 27 16 27Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </span>
+            <div><strong>Connect with understanding</strong><p>Share experiences, listen and encourage one another.</p></div>
+          </div>
+          <div class="about-card about-card-small">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div><strong>Wellbeing resources</strong><p>Available when you need a moment to pause.</p></div>
+          </div>
+        </div>
 
-  <div class="section-heading">
-    <h2>Choose your portal</h2>
-    <p>Select the portal that matches your role to continue.</p>
-  </div>
+        <div class="about-content">
+          <span class="section-kicker">ABOUT SAFE MINDS</span>
+          <h2>More Than a Platform. <span>A Community That Understands.</span></h2>
+          <p>Safe Minds creates a supportive environment where people can connect, communicate, access helpful resources and feel part of a community.</p>
+          <p>Our approach combines respectful community spaces with private member connections and practical wellbeing tools, while keeping human support and appropriate professional care clearly defined.</p>
+          <a class="button button-primary" href="about.html">Learn About Safe Minds
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
 
-  <div class="portal-grid">
+    <section class="section features-section" id="features">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-kicker">YOUR COMMUNITY TOOLS</span>
+          <h2>Everything You Need to Feel <span>Connected.</span></h2>
+          <p>Explore practical features designed around connection, respect and personal wellbeing.</p>
+        </div>
 
-    <a href="login.html?portal=student" class="portal-card student">
-      <div class="portal-icon">🎓</div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <h3>SafeSocial</h3>
+            <p>Share thoughts, interact with community posts and take part in meaningful conversations.</p>
+            <a href="community.html">Explore SafeSocial <span aria-hidden="true">→</span></a>
+          </article>
 
-      <h3>Student Portal</h3>
+          <article class="feature-card">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v12H8l-5 3v-15Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/></svg>
+            </span>
+            <h3>Private Member Chat</h3>
+            <p>Connect and communicate privately with members through existing invitation-based text conversations.</p>
+            <a href="dashboard.html#chat">Explore member chat <span aria-hidden="true">→</span></a>
+          </article>
 
-      <p>
-        Your personal space to manage your wellbeing,
-        develop healthy habits and access support.
-      </p>
+          <article class="feature-card">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21c.8-4.5 3.2-6.5 7.5-6.5s6.7 2 7.5 6.5M17.5 7.5l2 2 3-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h3>Counsellor Support</h3>
+            <p>Discover available counsellors and send invitations subject to the platform's actual permissions.</p>
+            <a href="dashboard.html#counsellors">Find members <span aria-hidden="true">→</span></a>
+          </article>
 
-      <ul class="portal-features">
-        <li>Daily mood check-ins and history</li>
-        <li>Guided breathing and wellbeing resources</li>
-        <li>AI Peer Pal support</li>
-        <li>Connect with the student community</li>
-        <li>Access counsellor support</li>
-      </ul>
+          <article class="feature-card">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4-7-10V5l7-2 7 2v6c0 6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v7M8.5 11.5h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Wellbeing Resources</h3>
+            <p>Use breathing exercises, grounding prompts and safety information for a moment of support.</p>
+            <a href="dashboard.html#wellbeing">Explore wellbeing <span aria-hidden="true">→</span></a>
+          </article>
 
-      <span class="portal-action">Continue as Student →</span>
-    </a>
+          <article class="feature-card">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 21h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Notifications</h3>
+            <p>Stay informed about invitations, chat activity and relevant account updates.</p>
+            <a href="dashboard.html#invitations">Member activity <span aria-hidden="true">→</span></a>
+          </article>
 
-    <a href="login.html?portal=counsellor" class="portal-card counsellor">
-      <div class="portal-icon">🩺</div>
+          <article class="feature-card feature-card-coming">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 22l2-4M16 22l-2-4M8.5 11.5h7M12 8v7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div class="coming-badge">COMING SOON</div>
+            <h3>PeerPal AI</h3>
+            <p>An upcoming AI-powered supportive conversation companion for reflection and everyday wellbeing conversations.</p>
+            <span class="coming-note">Not currently operational</span>
+          </article>
+        </div>
+      </div>
+    </section>
 
-      <h3>Counsellor Portal</h3>
+    <section class="section how-section" id="how">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-kicker">HOW IT WORKS</span>
+          <h2>Three Simple Steps to <span>Getting Started.</span></h2>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number">01</span>
+            <span class="step-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21c.8-4.5 3.2-6.5 7.5-6.5s6.7 2 7.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Create Your Account</h3>
+            <p>Join Safe Minds and create your member account.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">02</span>
+            <span class="step-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 20c.6-3.8 2.6-5.5 6-5.5 2.5 0 4.3.9 5.3 3M13.5 20c.4-2.3 1.6-3.5 3.5-3.5 1.8 0 3 .9 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Explore and Connect</h3>
+            <p>Discover the community, connect with members and explore available resources.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">03</span>
+            <span class="step-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18V11M11 18V7M17 18v-4M23 18V3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4 21h20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Grow Together</h3>
+            <p>Participate in meaningful conversations and use available support features.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-      <p>
-        A dedicated workspace for verified counsellors
-        to support students and manage their activities.
-      </p>
+    <section class="section safety-section" id="safe-community">
+      <div class="container safety-grid">
+        <div class="safety-content">
+          <span class="section-kicker">A COMMUNITY BUILT ON CARE</span>
+          <h2>Your Wellbeing Deserves a <span>Safe Space.</span></h2>
+          <p>Safe Minds supports respectful interaction and responsible communication. Community reports and server-side permissions help maintain safer spaces for members.</p>
+          <ul class="safety-list">
+            <li><span>✓</span><div><strong>Respectful interactions</strong><p>Community content should remain supportive and appropriate.</p></div></li>
+            <li><span>✓</span><div><strong>Privacy and responsible communication</strong><p>Keep sensitive information private and use conversations appropriately.</p></div></li>
+            <li><span>✓</span><div><strong>Community support</strong><p>Connect with peers and discover available member support.</p></div></li>
+            <li><span>✓</span><div><strong>Access to appropriate human support</strong><p>Human counsellor discovery is permission-based and clearly separated from AI.</p></div></li>
+          </ul>
+          <a class="button button-secondary" href="safety.html">Read Safety Information</a>
+        </div>
 
-      <ul class="portal-features">
-        <li>View student support requests</li>
-        <li>Manage conversations</li>
-        <li>Organise appointments</li>
-        <li>Access counselling resources</li>
-        <li>Manage your professional profile</li>
-      </ul>
+        <aside class="safety-note" aria-label="Important support limitation">
+          <span class="safety-note-icon">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3l10 4v7c0 6.2-4 9.8-10 12-6-2.2-10-5.8-10-12V7l10-4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 9v6M14 19v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <h3>Support, not emergency care</h3>
+          <p>Safe Minds does not replace professional mental-health care or emergency services. If you are in immediate danger, contact local emergency services or a trusted qualified person.</p>
+        </aside>
+      </div>
+    </section>
 
-      <span class="portal-action">Continue as Counsellor →</span>
-    </a>
+    <section class="cta-section">
+      <div class="cta-decoration cta-decoration-left" aria-hidden="true"></div>
+      <div class="cta-decoration cta-decoration-right" aria-hidden="true"></div>
+      <div class="container cta-content">
+        <span class="cta-kicker">WELCOME TO SAFE MINDS</span>
+        <h2>Your Next Chapter Starts with Connection.</h2>
+        <p>Join a community built around understanding, encouragement and meaningful connections.</p>
+        <div class="cta-actions">
+          <a class="button button-white" href="login.html">Join Safe Minds</a>
+          <a class="button button-cta-outline" href="about.html">Learn More</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    <a href="community.html" class="portal-card">
-      <div class="portal-icon">💜</div>
-      <h3>SafeSocial Community</h3>
-      <p>Share supportive stories, celebrate achievements and connect with verified community members.</p>
-      <ul class="portal-features">
-        <li>Supportive text conversations</li>
-        <li>Encouraging reactions and replies</li>
-        <li>Private community reporting</li>
-      </ul>
-      <span class="portal-action">Explore SafeSocial →</span>
-    </a>
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><path d="M20 7.5c-7.2 0-12 4.6-12 11.1 0 7.8 7.5 12.5 12 14.9 4.5-2.4 12-7.1 12-14.9 0-6.5-4.8-11.1-12-11.1Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 13v14M13 20h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </span>
+          <span>Safe <strong>Minds</strong></span>
+        </a>
+        <p>Connect. Support. Belong. Grow.</p>
+      </div>
+      <div class="footer-column"><h2>Explore</h2><a href="index.html">Home</a><a href="about.html">About</a><a href="programs.html">Programs</a><a href="community.html">Community</a></div>
+      <div class="footer-column"><h2>Support</h2><a href="safety.html">Safety</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></div>
+      <div class="footer-column"><h2>Account</h2><a href="login.html">Login</a><a href="login.html">Get Started</a></div>
+    </div>
+    <div class="container copyright">© <span id="copyrightYear"></span> Safe Minds. All rights reserved.</div>
+  </footer>
 
-  </div>
-</section>
-
-<section class="support-strip" id="about">
-  <h2>You don't have to face everything alone.</h2>
-  <p>
-    Whether you are a student looking for support or a
-    counsellor helping others, Safer Minds brings people
-    and wellbeing resources together.
-  </p>
-</section>
-
-<footer>
-  © 2026 Safer Minds. Your wellbeing matters.
-  <br>
-  <a href="privacy.html" style="color:#c0d2df">Privacy</a>
-  <a href="terms.html" style="color:#c0d2df">Terms</a>
-</footer>
-
+  <script src="js/landing.js" defer></script>
 </body>
 </html>

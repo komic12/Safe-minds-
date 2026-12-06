@@ -17,6 +17,9 @@ function setView(viewId) {
   const selected = document.querySelector(`[data-view="${viewId}"]`);
   document.getElementById("pageTitle").textContent =
     selected?.textContent.trim() || "Student Dashboard";
+  if (window.location.hash !== `#${viewId}`) {
+    window.history.replaceState(null, "", `#${viewId}`);
+  }
 }
 
 document.querySelectorAll("[data-view]").forEach(button => {
@@ -25,6 +28,163 @@ document.querySelectorAll("[data-view]").forEach(button => {
 document.querySelectorAll("[data-open]").forEach(button => {
   button.addEventListener("click", () => setView(button.dataset.open));
 });
+
+const hashView = window.location.hash.replace("#", "");
+if (document.getElementById(hashView)) setView(hashView);
+
+const peerPalMessages = document.getElementById("peerPalMessages");
+const peerPalForm = document.getElementById("peerPalForm");
+const peerPalInput = document.getElementById("peerPalInput");
+const peerPalSend = document.getElementById("peerPalSend");
+
+function appendPeerPalMessage(text, kind) {
+  peerPalMessages.querySelector(".starter-grid")?.remove();
+  const bubble = document.createElement("div");
+  bubble.className = `peerpal-message ${kind}`;
+  bubble.textContent = text;
+  peerPalMessages.appendChild(bubble);
+  peerPalMessages.scrollTop = peerPalMessages.scrollHeight;
+  return bubble;
+}
+
+document.querySelectorAll("[data-starter]").forEach(button => {
+  button.addEventListener("click", () => {
+    peerPalInput.value = button.dataset.starter;
+    peerPalInput.focus();
+  });
+});
+
+peerPalForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const message = peerPalInput.value.trim();
+  if (!message) return;
+
+  appendPeerPalMessage(message, "user");
+  peerPalInput.value = "";
+  peerPalSend.disabled = true;
+  peerPalInput.disabled = true;
+  const loading = appendPeerPalMessage("PeerPal is thinking...", "ai loading");
+
+  try {
+    const result = await apiRequest("/peerpal/message", {
+      method: "POST",
+      body: { message }
+    });
+    loading.remove();
+    appendPeerPalMessage(result.reply, "ai");
+  } catch (error) {
+    loading.remove();
+    appendPeerPalMessage(getSafeErrorMessage(error), "ai");
+  } finally {
+    peerPalSend.disabled = false;
+    peerPalInput.disabled = false;
+    peerPalInput.focus();
+  }
+});
+
+document.getElementById("clearPeerPal").addEventListener("click", () => {
+  peerPalMessages.replaceChildren();
+  const intro = document.createElement("div");
+  intro.className = "peerpal-message ai";
+  intro.textContent =
+    "Hello! I'm PeerPal, your Safe Minds AI companion. You can talk to me about everyday challenges, personal growth, relationships, learning and wellbeing.";
+  peerPalMessages.appendChild(intro);
+});
+
+let dashboardFeedCursor = null;
+let dashboardFeedHasMore = false;
+
+function formatDashboardDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Just now"
+    : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+async function loadDashboardFeed({ append = false } = {}) {
+  const feed = document.getElementById("dashboardFeed");
+  const more = document.getElementById("dashboardFeedMore");
+  if (!append) {
+    dashboardFeedCursor = null;
+    feed.replaceChildren();
+  }
+  more.disabled = true;
+
+  const params = new URLSearchParams({ limit: "10" });
+  if (append && dashboardFeedCursor) params.set("before", dashboardFeedCursor);
+
+  try {
+    const result = await apiRequest(`/community/posts?${params}`);
+    if (!append && !result.posts.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "No community posts yet.";
+      feed.appendChild(empty);
+    }
+    for (const post of result.posts) {
+      const card = document.createElement("article");
+      card.className = "dashboard-post";
+      const header = document.createElement("div");
+      header.className = "dashboard-post-header";
+      const identity = document.createElement("div");
+      const author = document.createElement("div");
+      author.className = "dashboard-post-author";
+      author.textContent = post.author?.displayName || "Community member";
+      const meta = document.createElement("div");
+      meta.className = "dashboard-post-meta";
+      meta.textContent = formatDashboardDate(post.createdAt);
+      identity.append(author, meta);
+      header.appendChild(identity);
+      const body = document.createElement("p");
+      body.className = "dashboard-post-body";
+      body.textContent = post.body;
+      const actions = document.createElement("div");
+      actions.className = "dashboard-post-actions";
+      const fullFeed = document.createElement("a");
+      fullFeed.href = `community.html#post-${encodeURIComponent(post.id)}`;
+      fullFeed.textContent = "View comments and reactions";
+      actions.appendChild(fullFeed);
+      card.append(header, body, actions);
+      feed.appendChild(card);
+    }
+    dashboardFeedCursor = result.nextCursor;
+    dashboardFeedHasMore = result.hasMore;
+    more.hidden = !dashboardFeedHasMore;
+  } catch (error) {
+    feed.replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = getSafeErrorMessage(error);
+    feed.appendChild(empty);
+  } finally {
+    more.disabled = false;
+  }
+}
+
+const dashboardPostBody = document.getElementById("dashboardPostBody");
+dashboardPostBody.addEventListener("input", () => {
+  document.getElementById("dashboardPostCount").textContent =
+    `${dashboardPostBody.value.length} / 3000`;
+});
+document.getElementById("dashboardPostForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const body = dashboardPostBody.value.trim();
+  if (!body) return;
+  const submit = event.currentTarget.querySelector("button");
+  submit.disabled = true;
+  try {
+    await apiRequest("/community/posts", { method: "POST", body: { body } });
+    dashboardPostBody.value = "";
+    document.getElementById("dashboardPostCount").textContent = "0 / 3000";
+    await loadDashboardFeed();
+  } catch (error) {
+    window.alert(getSafeErrorMessage(error));
+  } finally {
+    submit.disabled = false;
+  }
+});
+document.getElementById("dashboardFeedRefresh").addEventListener("click", () => loadDashboardFeed());
+document.getElementById("dashboardFeedMore").addEventListener("click", () => loadDashboardFeed({ append: true }));
 
 function renderMember(member, results) {
   const row = document.createElement("div");
@@ -178,7 +338,10 @@ document.getElementById("breathingStop").addEventListener("click", () => {
 });
 
 requireAuthRole("student")
-  .then(initializeDashboard)
+  .then(async context => {
+    await initializeDashboard(context);
+    await loadDashboardFeed();
+  })
   .catch(error => {
     console.error("Could not initialize the student dashboard.", error);
     window.alert(getSafeErrorMessage(error));

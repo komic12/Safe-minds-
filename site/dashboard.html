@@ -3,287 +3,169 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Student Dashboard | Safer Minds</title>
+  <title>Member Dashboard | Safe Minds</title>
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/search.css">
-  <style>
-    .student-layout { min-height: 100vh; }
-    .student-layout .sidebar { position: sticky; top: 0; height: 100vh; }
-    .sidebar-action {
-      width: 100%;
-      border: 0;
-      background: transparent;
-      color: #d6e4ee;
-      text-align: left;
-      cursor: pointer;
-    }
-    .student-layout main { min-width: 0; }
-    .view { display: none; }
-    .view.active { display: block; }
-    .toolbar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .field-input {
-      width: 100%;
-      border: 1px solid #dce5eb;
-      border-radius: 8px;
-      padding: 12px;
-      font-family: inherit;
-    }
-    .member-list, .invitation-list, .room-list, .message-list {
-      display: grid;
-      gap: 10px;
-    }
-    .member-row, .invitation-row, .room-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border: 1px solid #e5edf1;
-      border-radius: 10px;
-      padding: 14px;
-      background: #fff;
-    }
-    .member-row strong, .invitation-row strong, .room-row strong { display:block; }
-    .subtext { color: #728697; font-size: 13px; }
-    .chat-layout {
-      display: grid;
-      grid-template-columns: 280px minmax(0, 1fr);
-      min-height: 560px;
-    }
-    .chat-rooms, .chat-conversation { border: 1px solid #e5edf1; background:#fff; }
-    .chat-rooms { border-radius: 12px 0 0 12px; padding: 12px; }
-    .chat-conversation {
-      border-left: 0;
-      border-radius: 0 12px 12px 0;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-    }
-    .chat-header { border-bottom: 1px solid #e5edf1; padding: 15px; }
-    .message-list {
-      align-content: start;
-      overflow-y: auto;
-      max-height: 430px;
-      padding: 16px;
-    }
-    .message-bubble {
-      max-width: 75%;
-      border-radius: 12px;
-      background: #edf3f7;
-      padding: 10px 12px;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    .message-bubble.mine {
-      justify-self: end;
-      background: #087e83;
-      color: #fff;
-    }
-    .message-meta { display:block; margin-top:5px; color:#718494; font-size:11px; }
-    .message-bubble.mine .message-meta { color:#d8eeee; }
-    .composer {
-      display:grid;
-      grid-template-columns:1fr auto;
-      gap:8px;
-      border-top:1px solid #e5edf1;
-      padding:12px;
-    }
-    .empty-state {
-      border: 1px dashed #d8e4e9;
-      border-radius: 10px;
-      color: #728697;
-      padding: 22px;
-      text-align: center;
-    }
-    @media (max-width: 800px) {
-      .student-layout .sidebar { position: static; height: auto; }
-      .chat-layout { grid-template-columns: 1fr; }
-      .chat-rooms { border-radius:12px 12px 0 0; }
-      .chat-conversation { border-left:1px solid #e5edf1; border-top:0; border-radius:0 0 12px 12px; }
-      .search-row { grid-template-columns:1fr; }
-      .member-row, .invitation-row, .room-row { align-items:flex-start; flex-direction:column; }
-    }
-  </style>
 </head>
 <body>
-<div class="layout student-layout">
-  <aside class="sidebar">
-    <div class="brand">Safer <span>Minds</span></div>
-    <div class="nav-label">Student</div>
-    <button class="nav-link sidebar-action active" data-view="overview">Overview</button>
-    <button class="nav-link sidebar-action" data-view="profile">My profile</button>
-    <button class="nav-link sidebar-action" data-view="counsellors">Find counsellors</button>
-    <button class="nav-link sidebar-action" data-view="invitations">Invitations</button>
-    <button class="nav-link sidebar-action" data-view="chat">Chat</button>
-    <button class="nav-link sidebar-action" data-view="wellbeing">Wellbeing</button>
-    <a class="nav-link" href="community.html">SafeSocial</a>
-    <div class="nav-label">Account</div>
-    <button class="nav-link sidebar-action" id="logoutButton">Sign out</button>
-  </aside>
+  <div class="student-layout">
+    <aside class="sidebar" aria-label="Member navigation">
+      <a class="brand" href="dashboard.html"><span class="brand-mark">SM</span><span>Safe Minds</span></a>
+      <nav class="side-nav">
+        <button class="nav-link active" type="button" data-view="overview"><span class="nav-icon">⌂</span><span>Home</span></button>
+        <button class="nav-link" type="button" data-view="counsellors"><span class="nav-icon">◉</span><span>Discover</span></button>
+        <button class="nav-link" type="button" data-view="chat"><span class="nav-icon">◫</span><span>Messages</span></button>
+        <button class="nav-link" type="button" data-view="peerpal"><span class="nav-icon">AI</span><span>PeerPal AI</span></button>
+        <button class="nav-link" type="button" data-view="skills"><span class="nav-icon">↗</span><span>Skill Exchange</span></button>
+        <button class="nav-link" type="button" data-view="groups"><span class="nav-icon">G</span><span>Groups</span></button>
+        <button class="nav-link" type="button" data-view="games"><span class="nav-icon">◆</span><span>Games</span></button>
+        <button class="nav-link" type="button" data-view="profile"><span class="nav-icon">P</span><span>My Profile</span></button>
+        <button class="nav-link" type="button" data-view="wellbeing"><span class="nav-icon">W</span><span>Wellbeing</span></button>
+        <button class="nav-link" type="button" data-view="invitations"><span class="nav-icon">N</span><span>Notifications</span></button>
+      </nav>
+      <button class="signout" id="logoutButton" type="button"><span>↪</span> Sign out</button>
+    </aside>
 
-  <main>
-    <header>
-      <h2 id="pageTitle">Student Dashboard</h2>
-      <div class="global-search dashboard-global-search" data-global-search></div>
-      <div class="profile" id="headerProfile">Loading...</div>
-    </header>
+    <main class="dashboard-main">
+      <header class="dashboard-header">
+        <button class="mobile-brand" type="button" data-view="overview">SM</button>
+        <h2 id="pageTitle">Home</h2>
+        <div class="header-actions">
+          <div class="global-search dashboard-global-search" data-global-search></div>
+          <button class="avatar" type="button" data-view="profile" id="headerProfile" aria-label="Open profile">M</button>
+        </div>
+      </header>
 
-    <div class="content">
-      <section id="overview" class="view active">
-        <div class="welcome">
-          <h1 id="welcomeName">Your wellbeing matters.</h1>
-          <p>A private space to manage your profile and connect with support.</p>
-        </div>
-        <div class="cards">
-          <div class="card">
-            <small>Profile</small>
-            <h2 id="profileStatus">—</h2>
-            <p>Review your name and Safer Minds profile.</p>
-            <button class="action" data-open="profile">Manage profile</button>
-          </div>
-          <div class="card">
-            <small>Connection invitations</small>
-            <h2 id="invitationCount">—</h2>
-            <p>Pending incoming chat invitations.</p>
-            <button class="action light" data-open="invitations">View invitations</button>
-          </div>
-          <div class="card">
-            <small>Conversations</small>
-            <h2 id="roomCount">—</h2>
-            <p>Active accepted chat rooms.</p>
-            <button class="action light" data-open="chat">Open chat</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="profile" class="view">
-        <div class="welcome">
-          <h1>My profile</h1>
-          <p>Update the name shown in chats and member search.</p>
-        </div>
-        <div class="panel">
-          <div id="profileMessage" class="notice" style="display:none"></div>
-          <form id="profileForm">
-            <div class="field" style="max-width:520px">
-              <label for="displayName">Full name</label>
-              <input class="field-input" id="displayName" maxlength="80" required>
-            </div>
-            <p class="subtext">Invite code: <strong id="inviteCode">Loading...</strong></p>
-            <button class="action" type="submit">Save changes</button>
-          </form>
-        </div>
-      </section>
-
-      <section id="counsellors" class="view">
-        <div class="welcome">
-          <h1>Find a counsellor or member</h1>
-          <p>Member directories are visible only to signed-in Safer Minds users.</p>
-        </div>
-        <div class="panel">
-          <div class="search-row member-search-row">
-            <input class="field-input" id="memberSearch" placeholder="Search by name" minlength="2">
-            <button class="action" id="memberSearchButton" type="button">Search</button>
-            <button class="action light" id="memberSearchClear" type="button">Clear</button>
-          </div>
-          <div class="member-list" id="memberResults" style="margin-top:16px">
-            <div class="empty-state">Enter at least two letters to search.</div>
-          </div>
-          <button class="action light" id="memberLoadMore" type="button" hidden>Load more members</button>
-        </div>
-      </section>
-
-      <section id="invitations" class="view">
-        <div class="welcome">
-          <h1>Chat invitations</h1>
-          <p>Accept or decline invitations from other members.</p>
-        </div>
-        <div class="panel">
-          <div id="invitationList" class="invitation-list">
-            <div class="empty-state">Loading invitations...</div>
-          </div>
-        </div>
-      </section>
-
-      <section id="chat" class="view">
-        <div class="welcome">
-          <h1>Chat</h1>
-          <p>Private conversations are available only after an invitation is accepted.</p>
-        </div>
-        <div class="chat-layout">
-          <aside class="chat-rooms">
-            <label class="sr-only" for="conversationSearch">Search your conversations</label>
-            <div class="search-row conversation-search-row">
-              <input class="field-input" id="conversationSearch" type="search"
-                placeholder="Search conversations" maxlength="80">
-              <button class="action light" id="conversationSearchClear" type="button">Clear</button>
-            </div>
-            <div class="room-list" id="roomList">
-              <div class="empty-state">Loading rooms...</div>
-            </div>
-            <button class="action light" id="conversationLoadMore" type="button" hidden>
-              Load more conversations
-            </button>
-          </aside>
-          <section class="chat-conversation">
-            <div class="chat-header" id="chatHeader">
-              <strong>Select a conversation</strong>
-            </div>
-            <button class="action light" id="loadOlderButton" type="button" hidden>
-              Load earlier messages
-            </button>
-            <div class="message-list" id="messageList">
-              <div class="empty-state">No conversation selected.</div>
-            </div>
-            <form class="composer" id="messageForm">
-              <input class="field-input" id="messageText" maxlength="2000" placeholder="Write a message" disabled>
-              <button class="action" id="sendButton" type="submit" disabled>Send</button>
-            </form>
+      <div class="dashboard-grid">
+        <div class="dashboard-content">
+          <section id="overview" class="view active">
+            <div class="feed-title"><div><p>SafeSocial</p><h1 id="welcomeName">Welcome back</h1></div></div>
+            <section class="dashboard-composer" aria-label="Create a SafeSocial post">
+              <div class="composer-avatar">SM</div>
+              <form id="dashboardPostForm">
+                <textarea id="dashboardPostBody" maxlength="3000" rows="3" placeholder="Share something supportive..." required></textarea>
+                <div class="dashboard-composer-footer"><span id="dashboardPostCount">0 / 3000</span><button class="action" type="submit">Share</button></div>
+              </form>
+            </section>
+            <div class="dashboard-feed-heading"><h2>Community feed</h2><button class="text-button" id="dashboardFeedRefresh" type="button">Refresh</button></div>
+            <div id="dashboardFeed" class="dashboard-feed" aria-live="polite"><div class="empty-state">Loading community posts...</div></div>
+            <button class="action light" id="dashboardFeedMore" type="button" hidden>Load more</button>
           </section>
-        </div>
-      </section>
 
-      <section id="wellbeing" class="view">
-        <div class="welcome">
-          <h1>Wellbeing tools</h1>
-          <p>Simple on-device activities for a short pause. These tools do not replace professional support.</p>
-        </div>
-        <div class="cards">
-          <div class="card">
-            <small>Breathing exercise</small>
-            <h2 id="breathingTimer">01:00</h2>
-            <p id="breathingInstruction">Ready for a calm breathing minute.</p>
-            <button class="action" id="breathingStart" type="button">Start breathing</button>
-            <button class="action light" id="breathingStop" type="button" disabled>Stop</button>
-          </div>
-          <div class="card">
-            <small>Support resources</small>
-            <h2>Grounding</h2>
-            <p>Notice five things you can see, four you can feel, three you can hear, two you can smell and one you can taste.</p>
-          </div>
-          <div class="card">
-            <small>Immediate safety</small>
-            <h2>Local help</h2>
-            <p>If you are in immediate danger, contact local emergency services or a trusted qualified person.</p>
-          </div>
-        </div>
-        <div class="panel" style="margin-top:18px">
-          <h2 style="font-size:18px">Notifications</h2>
-          <p id="notificationUnreadCount" class="subtext" role="status">Saved in-app alerts for invitations, chat and account changes.</p>
-          <button class="action light" id="markAllNotifications" type="button">Mark all as read</button>
-          <div id="notificationList" aria-live="polite" style="margin-top:12px"></div>
-        </div>
-        <div class="panel" style="margin-top:18px">
-          <h2 style="font-size:18px">Account settings</h2>
-          <p class="subtext">Use My profile to change your display name. Use Sign out to end this browser session.</p>
-        </div>
-      </section>
-    </div>
-  </main>
-</div>
+          <section id="counsellors" class="view">
+            <div class="welcome"><p class="view-eyebrow">Discover</p><h1>Find members and counsellors</h1><p>Search the member directory and send permission-based chat invitations.</p></div>
+            <div class="panel">
+              <div class="search-row">
+                <input class="field-input" id="memberSearch" placeholder="Search by name" minlength="2" autocomplete="off">
+                <button class="action" id="memberSearchButton" type="button">Search</button>
+              </div>
+              <div class="member-list" id="memberResults"><div class="empty-state">Enter at least two letters to search.</div></div>
+              <button class="action light" id="memberLoadMore" type="button" hidden>Load more members</button>
+              <button class="action light" id="memberSearchClear" type="button" hidden>Clear</button>
+            </div>
+          </section>
 
-<script type="module" src="js/student-dashboard.js"></script>
-<script type="module" src="js/global-search.js"></script>
+          <section id="chat" class="view">
+            <div class="welcome"><p class="view-eyebrow">Human conversations</p><h1>Messages</h1><p>Private conversations are available after an invitation is accepted.</p></div>
+            <div class="chat-layout">
+              <aside class="chat-rooms">
+                <input class="field-input" id="conversationSearch" type="search" placeholder="Search conversations" maxlength="80">
+                <button class="text-button" id="conversationSearchClear" type="button">Clear</button>
+                <div class="room-list" id="roomList"><div class="empty-state">Loading conversations...</div></div>
+                <button class="action light" id="conversationLoadMore" type="button" hidden>Load more</button>
+              </aside>
+              <section class="chat-conversation">
+                <div class="chat-header" id="chatHeader"><strong>Select a conversation</strong></div>
+                <button class="text-button" id="loadOlderButton" type="button" hidden>Load earlier messages</button>
+                <div class="message-list" id="messageList"><div class="empty-state">No conversation selected.</div></div>
+                <form class="composer" id="messageForm">
+                  <input class="field-input" id="messageText" maxlength="2000" placeholder="Write a message" disabled>
+                  <button class="action" id="sendButton" type="submit" disabled>Send</button>
+                </form>
+              </section>
+            </div>
+          </section>
+
+          <section id="peerpal" class="view">
+            <div class="peerpal-layout">
+              <aside class="peerpal-intro">
+                <div class="peerpal-mark">AI</div><h1>PeerPal</h1>
+                <p>Your Safe Minds supportive AI conversation companion.</p>
+                <p class="ai-disclaimer">PeerPal is not a counsellor, therapist or emergency service.</p>
+              </aside>
+              <div class="peerpal-chat">
+                <div class="peerpal-header"><div><strong>PeerPal AI</strong><span>Supportive companion</span></div><button class="text-button" id="clearPeerPal" type="button">Clear chat</button></div>
+                <div class="peerpal-messages" id="peerPalMessages" aria-live="polite">
+                  <div class="peerpal-message ai">Hello! I'm PeerPal, your Safe Minds AI companion. You can talk to me about everyday challenges, personal growth, relationships, learning and wellbeing. I'm here to listen and help you think through things.</div>
+                  <div class="starter-grid">
+                    <button type="button" data-starter="I need someone to talk to.">I need someone to talk to.</button>
+                    <button type="button" data-starter="Help me manage stress.">Help me manage stress.</button>
+                    <button type="button" data-starter="I want to improve my confidence.">Improve my confidence.</button>
+                    <button type="button" data-starter="Help me set personal goals.">Set personal goals.</button>
+                  </div>
+                </div>
+                <form class="peerpal-composer" id="peerPalForm">
+                  <input id="peerPalInput" maxlength="2000" placeholder="Message PeerPal..." autocomplete="off">
+                  <button id="peerPalSend" type="submit">Send</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <section id="profile" class="view">
+            <div class="welcome"><p class="view-eyebrow">Account</p><h1>My profile</h1><p>Update the name shown in member searches and chats.</p></div>
+            <div class="panel profile-panel">
+              <div id="profileMessage" class="notice" style="display:none"></div>
+              <form id="profileForm">
+                <label for="displayName">Display name</label>
+                <input class="field-input" id="displayName" maxlength="80" required>
+                <p class="subtext">Invite code: <strong id="inviteCode">Loading...</strong></p>
+                <button class="action" type="submit">Save changes</button>
+              </form>
+            </div>
+          </section>
+
+          <section id="invitations" class="view">
+            <div class="welcome"><p class="view-eyebrow">Activity</p><h1>Notifications & invitations</h1><p>Pending conversations and saved account alerts.</p></div>
+            <div class="panel">
+              <p id="notificationUnreadCount" class="subtext" role="status">Loading notifications...</p>
+              <button class="action light" id="markAllNotifications" type="button" hidden>Mark all as read</button>
+              <div id="notificationList" aria-live="polite"></div>
+            </div>
+            <div class="panel" style="margin-top:16px"><h2>Chat invitations</h2><div id="invitationList" class="invitation-list"><div class="empty-state">Loading invitations...</div></div></div>
+          </section>
+
+          <section id="wellbeing" class="view">
+            <div class="welcome"><p class="view-eyebrow">Wellbeing</p><h1>Pause and ground yourself</h1><p>Simple on-device activities. These tools do not replace professional support.</p></div>
+            <div class="cards">
+              <div class="card"><small>Breathing exercise</small><h2 id="breathingTimer">01:00</h2><p id="breathingInstruction">Ready for a calm breathing minute.</p><button class="action" id="breathingStart" type="button">Start breathing</button><button class="action light" id="breathingStop" type="button" disabled>Stop</button></div>
+              <div class="card"><small>Grounding exercise</small><h2>5 · 4 · 3 · 2 · 1</h2><p>Notice five things you see, four you feel, three you hear, two you smell and one you taste.</p></div>
+              <div class="card"><small>Immediate safety</small><h2>Local help</h2><p>If you are in immediate danger, contact local emergency services or a trusted qualified person.</p><a class="action light" href="safety.html">Safety information</a></div>
+            </div>
+          </section>
+
+          <section id="skills" class="view"><div class="coming-soon"><span>Coming next</span><h1>Skill Exchange</h1><p>Skill browsing and secure learning requests will be added in Phase 2 after the backend is completed.</p></div></section>
+          <section id="groups" class="view"><div class="coming-soon"><span>Coming next</span><h1>Groups</h1><p>Interest-based groups and moderated discussions will be added in Phase 3.</p></div></section>
+          <section id="games" class="view"><div class="coming-soon"><span>Coming next</span><h1>Games</h1><p>Checkers multiplayer will be implemented in a later phase with server-authoritative gameplay.</p></div></section>
+        </div>
+
+        <aside class="right-sidebar">
+          <section class="right-card"><h2>Connections</h2><p>Discover verified counsellors and members in the member directory.</p><button class="action light" type="button" data-open="counsellors">Discover members</button></section>
+          <section class="right-card"><h2>PeerPal</h2><p>For everyday reflection and supportive conversation.</p><button class="action" type="button" data-open="peerpal">Talk to PeerPal</button></section>
+          <section class="right-card"><h2>Wellbeing</h2><p>Take a calm minute with a guided breathing exercise.</p><button class="action light" type="button" data-open="wellbeing">Open wellbeing</button></section>
+        </aside>
+      </div>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="active" type="button" data-view="overview">⌂<span>Home</span></button>
+      <button type="button" data-view="counsellors">◉<span>Discover</span></button>
+      <button type="button" data-view="chat">◫<span>Messages</span></button>
+      <button type="button" data-view="peerpal">AI<span>PeerPal</span></button>
+      <button type="button" data-view="profile">P<span>Profile</span></button>
+    </nav>
+  </div>
+  <script type="module" src="js/student-dashboard.js"></script>
+  <script type="module" src="js/global-search.js"></script>
 </body>
 </html>

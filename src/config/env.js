@@ -21,6 +21,8 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  PEERPAL_API_KEY: z.union([z.string().min(20), z.literal("")]).optional(),
+  PEERPAL_MODEL: z.string().min(1).default("gemini-2.0-flash"),
   INITIAL_ADMIN_EMAIL: z.string().email().default("komic102@gmail.com")
 });
 
